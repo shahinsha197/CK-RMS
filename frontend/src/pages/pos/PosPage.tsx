@@ -6,6 +6,8 @@ import { Category, MenuItem, Variant, Addon, Order, PaymentMethod } from '../../
 import { ReceiptModal } from '../../components/ReceiptModal';
 import { ManagerOverrideModal } from '../../components/ManagerOverrideModal';
 import { Modal } from '../../components/Modal';
+import { getImageUrl } from '../../utils/imageUrl';
+
 
 export const PosPage: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -453,7 +455,9 @@ export const PosPage: React.FC = () => {
   });
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 p-4 sm:p-6 h-[calc(100vh-4rem)] overflow-hidden">
+    <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 p-3 sm:p-6 h-auto lg:h-[calc(100vh-4rem)] min-h-screen lg:min-h-0 overflow-y-auto lg:overflow-hidden">
+
+
       
       {/* Left Menu Selection Column */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
@@ -568,10 +572,11 @@ export const PosPage: React.FC = () => {
                 {item.image_url ? (
                   <div className="w-full h-24 mb-2 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0">
                     <img 
-                      src={item.image_url.startsWith('/') ? `http://localhost:8000${item.image_url}` : item.image_url} 
+                      src={getImageUrl(item.image_url)} 
                       alt={item.name} 
                       className="w-full h-full object-cover"
                     />
+
                   </div>
                 ) : (
                   <div className="w-full h-24 mb-2 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">

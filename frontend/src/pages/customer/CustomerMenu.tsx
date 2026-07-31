@@ -6,6 +6,8 @@ import { Category, MenuItem, Variant, Addon } from '../../types';
 import { useCartStore } from '../../store/useCartStore';
 import { Modal } from '../../components/Modal';
 import { SummonStaffModal } from '../../components/SummonStaffModal';
+import { getImageUrl } from '../../utils/imageUrl';
+
 
 export const CustomerMenu: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -190,7 +192,8 @@ export const CustomerMenu: React.FC = () => {
               {item.image_url && (
                 <div className="w-20 h-20 shrink-0 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
                   <img
-                    src={item.image_url.startsWith('/') ? `http://localhost:8000${item.image_url}` : item.image_url}
+                    src={getImageUrl(item.image_url)}
+
                     alt={item.name}
                     className="w-full h-full object-cover"
                   />
