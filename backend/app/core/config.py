@@ -14,11 +14,27 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
     
     # Database
-    # Default to sqlite for local zero-config dev, or PostgreSQL when DATABASE_URL is set
-    DATABASE_URL: str = os.getenv(
-        "DATABASE_URL", 
-        "sqlite:///./ck_rms.db"
-    )
+    RAW_DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./ck_rms.db")
+
+    @property
+    def DATABASE_URL(self) -> str:
+        url = self.RAW_DATABASE_URL
+        if url.startswith("postgresql"):
+            # Fix unencoded spaces or @ in password
+            # e.g., postgresql://user:pass@word@host:5432/db -> postgresql://user:pass%40word@host:5432/db
+            try:
+                scheme, rest = url.split("://", 1)
+                if "@" in rest:
+                    auth_part, host_part = rest.rsplit("@", 1)
+                    if ":" in auth_part:
+                        user_part, password_part = auth_part.split(":", 1)
+                        import urllib.parse
+                        clean_pass = urllib.parse.quote(urllib.parse.unquote(password_part))
+                        return f"{scheme}://{user_part}:{clean_pass}@{host_part}"
+            except Exception:
+                pass
+        return url
+
     
     # Supabase Storage (for product image uploads in production)
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
