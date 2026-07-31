@@ -34,8 +34,9 @@ export const LoginPage: React.FC = () => {
       } else if (Array.isArray(detail) && detail.length > 0) {
         setError(detail[0].msg || 'Invalid credentials format');
       } else if (err.code === 'ECONNABORTED' || err.message?.includes('Network Error')) {
-        setError('Cannot connect to backend server. Please verify backend is running on http://localhost:8000');
+        setError('Cannot connect to backend server. Please check your internet connection or try again.');
       } else {
+
         setError(err.message || 'Invalid email/username or password');
       }
     } finally {

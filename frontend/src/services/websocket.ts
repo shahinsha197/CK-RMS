@@ -15,17 +15,21 @@ class WebSocketService {
 
     this.isConnecting = true;
 
-    // In production: use VITE_WS_URL env var pointing to Railway backend
-    // In local dev: auto-detect from current page URL
-    const wsBaseUrl = import.meta.env.VITE_WS_URL;
+    // Production fallback auto-detection
+    const isLocal = typeof window !== 'undefined' && 
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.startsWith('192.168.'));
+    
     let wsUrl: string;
-    if (wsBaseUrl) {
-      wsUrl = `${wsBaseUrl}/ws/${channel}`;
+    if (import.meta.env.VITE_WS_URL) {
+      wsUrl = `${import.meta.env.VITE_WS_URL}/ws/${channel}`;
+    } else if (!isLocal) {
+      wsUrl = `wss://ck-rms-production.up.railway.app/ws/${channel}`;
     } else {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const host = window.location.hostname === 'localhost' ? 'localhost:8000' : window.location.host;
       wsUrl = `${protocol}//${host}/ws/${channel}`;
     }
+
 
 
 

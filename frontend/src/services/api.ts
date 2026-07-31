@@ -1,10 +1,19 @@
 import axios from 'axios';
 
 const getApiUrl = () => {
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-  console.log('[API] Connecting to:', API_BASE_URL);
-  return API_BASE_URL;
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  // Auto-detect production environment (e.g. Vercel deployment)
+  const isLocal = typeof window !== 'undefined' && 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.startsWith('192.168.'));
+  
+  if (!isLocal) {
+    return 'https://ck-rms-production.up.railway.app/api/v1';
+  }
+  return 'http://localhost:8000/api/v1';
 };
+
 
 
 export const api = axios.create({
