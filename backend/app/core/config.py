@@ -37,12 +37,12 @@ class Settings(BaseSettings):
             "http://127.0.0.1:5173",
             "http://127.0.0.1:3000",
         ]
-        # Add production frontend URL if configured
         if self.FRONTEND_URL:
             origins.append(self.FRONTEND_URL)
-            # Also allow with/without trailing slash
             origins.append(self.FRONTEND_URL.rstrip("/"))
         return origins
+
+
 
     # Real Email Delivery (SMTP)
     SMTP_HOST: str = os.getenv("SMTP_HOST", "smtp.gmail.com")
