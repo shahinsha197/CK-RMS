@@ -1,0 +1,8 @@
+{
+  "name": "ck-rms",
+  "version": "1.0.0",
+  "description": "Chaya Kada Restaurant Management System",
+  "scripts": {
+    "start": "start.bat"
+  }
+}
