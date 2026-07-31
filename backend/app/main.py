@@ -14,13 +14,14 @@ async def lifespan(app: FastAPI):
     # Create database tables & seed initial data on startup
     try:
         Base.metadata.create_all(bind=engine)
-        print("✅ Database tables created/verified")
+        print("[OK] Database tables created/verified")
         seed_db()
     except Exception as e:
-        print(f"⚠️ Warning: Database initialization/seeding issue: {e}")
-        print("The app will continue — DB may be available later")
+        print(f"[WARNING] Database initialization/seeding issue: {e}")
+        print("[INFO] The app will continue — DB may be available later")
     yield
     # Shutdown cleanup (if needed)
+
 
 
 
