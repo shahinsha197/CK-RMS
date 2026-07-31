@@ -68,41 +68,35 @@ def register(user_in: UserRegister, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=Token)
 def login(login_data: UserLogin, db: Session = Depends(get_db)):
-    try:
-        user = db.query(User).filter(User.email == login_data.email).first()
-        if not user:
-            user = db.query(User).filter(User.username == login_data.email).first()
-        
-        if not user or not verify_password(login_data.password, user.hashed_password):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Incorrect email/username or password",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-        
-        if not user.is_active:
-            raise HTTPException(status_code=400, detail="Account is disabled")
-
-        role_name = user.role.name.value if (user.role and hasattr(user.role.name, 'value')) else (str(user.role.name) if user.role else "customer")
-        access_token = create_access_token(subject=user.id, roles=[role_name])
-        
-        user_out = UserOut(
-            id=user.id,
-            email=user.email,
-            username=user.username,
-            full_name=user.full_name,
-            role_name=role_name,
-            is_active=user.is_active,
-            phone=user.customer_profile.phone if user.customer_profile else (user.staff_profile.phone if user.staff_profile else None)
+    user = db.query(User).filter(User.email == login_data.email).first()
+    if not user:
+        user = db.query(User).filter(User.username == login_data.email).first()
+    
+    if not user or not verify_password(login_data.password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email/username or password",
+            headers={"WWW-Authenticate": "Bearer"},
         )
+    
+    if not user.is_active:
+        raise HTTPException(status_code=400, detail="Account is disabled")
 
-        return Token(access_token=access_token, token_type="bearer", user=user_out)
-    except HTTPException:
-        raise
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Internal Login Error: {str(e)}")
+    role_name = user.role.name.value if (user.role and hasattr(user.role.name, 'value')) else (str(user.role.name) if user.role else "customer")
+    access_token = create_access_token(subject=user.id, roles=[role_name])
+    
+    user_out = UserOut(
+        id=user.id,
+        email=user.email,
+        username=user.username,
+        full_name=user.full_name,
+        role_name=role_name,
+        is_active=user.is_active,
+        phone=user.customer_profile.phone if user.customer_profile else (user.staff_profile.phone if user.staff_profile else None)
+    )
+
+    return Token(access_token=access_token, token_type="bearer", user=user_out)
+
 
 
 @router.get("/me", response_model=UserOut)
