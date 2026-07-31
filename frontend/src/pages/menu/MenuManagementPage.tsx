@@ -588,22 +588,22 @@ export const MenuManagementPage: React.FC = () => {
         <form onSubmit={handleSaveItem} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold mb-1">Item Name *</label>
+              <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">Item Name *</label>
               <input
                 type="text"
                 value={itemName}
                 onChange={(e) => setItemName(e.target.value)}
                 placeholder="e.g. Kattan Chai"
                 required
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold mb-1">Category *</label>
+              <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">Category *</label>
               <select
                 value={itemCategoryId}
                 onChange={(e) => setItemCategoryId(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
@@ -613,7 +613,7 @@ export const MenuManagementPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold mb-1">Product Image</label>
+            <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">Product Image</label>
             <div className="flex items-center gap-4">
               {itemImageUrl ? (
                 <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
@@ -639,42 +639,42 @@ export const MenuManagementPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold mb-1">Description</label>
+            <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">Description</label>
             <input
               type="text"
               value={itemDesc}
               onChange={(e) => setItemDesc(e.target.value)}
               placeholder="Authentic black tea brewed with herbs"
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-bold mb-1">Base Price (₹) *</label>
+              <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">Base Price (₹) *</label>
               <input
                 type="number"
                 value={itemPrice}
                 onChange={(e) => setItemPrice(Number(e.target.value))}
                 required
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold mb-1">Prep Time (mins)</label>
+              <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">Prep Time (mins)</label>
               <input
                 type="number"
                 value={itemPrepTime}
                 onChange={(e) => setItemPrepTime(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold mb-1">Inventory Type *</label>
+              <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">Inventory Type *</label>
               <select
                 value={itemInvType}
                 onChange={(e) => setItemInvType(e.target.value as InventoryType)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold"
               >
                 <option value="live">Type 1: Live Prep</option>
                 <option value="stock">Type 2: Prepared Stock</option>
@@ -682,35 +682,36 @@ export const MenuManagementPage: React.FC = () => {
             </div>
           </div>
 
+
           {/* Portion Variants Builder */}
-          <div className="border-t-2 border-brand-400 dark:border-brand-600 pt-3 space-y-2 bg-brand-50/40 dark:bg-brand-950/20 rounded-xl px-3 pb-3">
-            <label className="block text-xs font-black text-brand-700 dark:text-brand-400 uppercase tracking-wider">Portion Variants (Optional)</label>
+          <div className="border-t-2 border-emerald-500/50 dark:border-emerald-500/30 pt-3 space-y-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3 pb-3">
+            <label className="block text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Portion Variants (Optional)</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={varNameInput}
                 onChange={(e) => setVarNameInput(e.target.value)}
                 placeholder="Variant name (e.g. Flask)"
-                className="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
+                className="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
               />
               <input
                 type="number"
                 value={varPriceInput}
                 onChange={(e) => setVarPriceInput(Number(e.target.value))}
                 placeholder="Price +/-"
-                className="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
+                className="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
               />
               <button
                 type="button"
                 onClick={handleAddVariant}
-                className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs rounded-xl shadow-sm"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-sm"
               >
                 Add
               </button>
             </div>
 
             {variantsList.map((v, i) => (
-              <div key={i} className="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700">
+              <div key={i} className="text-xs bg-slate-200/80 dark:bg-slate-900/90 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-300 dark:border-slate-700">
                 <input
                   type="text"
                   value={v.name}
@@ -719,11 +720,11 @@ export const MenuManagementPage: React.FC = () => {
                     updated[i].name = e.target.value;
                     setVariantsList(updated);
                   }}
-                  className="flex-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-extrabold"
                   placeholder="Variant Name"
                 />
                 <div className="flex items-center gap-1">
-                  <span className="text-[11px] text-slate-400 font-bold">₹</span>
+                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">₹</span>
                   <input
                     type="number"
                     value={v.price_adjustment}
@@ -732,7 +733,7 @@ export const MenuManagementPage: React.FC = () => {
                       updated[i].price_adjustment = Number(e.target.value);
                       setVariantsList(updated);
                     }}
-                    className="w-20 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-right"
+                    className="w-20 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs font-extrabold text-right"
                     placeholder="+/- Adj"
                   />
                 </div>
@@ -749,34 +750,34 @@ export const MenuManagementPage: React.FC = () => {
           </div>
 
           {/* Addons Builder */}
-          <div className="border-t-2 border-brand-400 dark:border-brand-600 pt-3 space-y-2 bg-brand-50/40 dark:bg-brand-950/20 rounded-xl px-3 pb-3">
-            <label className="block text-xs font-black text-brand-700 dark:text-brand-400 uppercase tracking-wider">Add-ons (Optional)</label>
+          <div className="border-t-2 border-emerald-500/50 dark:border-emerald-500/30 pt-3 space-y-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3 pb-3">
+            <label className="block text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Add-ons (Optional)</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={addonNameInput}
                 onChange={(e) => setAddonNameInput(e.target.value)}
                 placeholder="Addon name (e.g. Extra Ginger)"
-                className="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
+                className="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
               />
               <input
                 type="number"
                 value={addonPriceInput}
                 onChange={(e) => setAddonPriceInput(Number(e.target.value))}
                 placeholder="Price"
-                className="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
+                className="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
               />
               <button
                 type="button"
                 onClick={handleAddAddon}
-                className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs rounded-xl shadow-sm"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-sm"
               >
                 Add
               </button>
             </div>
 
             {addonsList.map((a, i) => (
-              <div key={i} className="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700">
+              <div key={i} className="text-xs bg-slate-200/80 dark:bg-slate-900/90 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-300 dark:border-slate-700">
                 <input
                   type="text"
                   value={a.name}
@@ -785,11 +786,11 @@ export const MenuManagementPage: React.FC = () => {
                     updated[i].name = e.target.value;
                     setAddonsList(updated);
                   }}
-                  className="flex-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-extrabold"
                   placeholder="Addon Name"
                 />
                 <div className="flex items-center gap-1">
-                  <span className="text-[11px] text-slate-400 font-bold">₹</span>
+                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">₹</span>
                   <input
                     type="number"
                     value={a.price}
@@ -798,7 +799,7 @@ export const MenuManagementPage: React.FC = () => {
                       updated[i].price = Number(e.target.value);
                       setAddonsList(updated);
                     }}
-                    className="w-20 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-right"
+                    className="w-20 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs font-extrabold text-right"
                     placeholder="Price"
                   />
                 </div>
@@ -813,6 +814,7 @@ export const MenuManagementPage: React.FC = () => {
               </div>
             ))}
           </div>
+
 
           <button type="submit" className="w-full py-3 bg-brand-500 text-white font-bold text-xs rounded-xl shadow-md">
             {editingItem ? 'Save Item & Variant Changes' : 'Create Menu Item'}

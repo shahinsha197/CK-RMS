@@ -63,13 +63,14 @@ export const Navbar: React.FC = () => {
           >
             <img src="/logo.png" alt="Chaya Kada Logo" className="w-12 h-12 object-contain drop-shadow-md group-hover:scale-105 transition-transform" />
             <div>
-              <span className="font-extrabold text-lg sm:text-xl tracking-tight text-brand-500 dark:text-emerald-400">
+              <span className="font-extrabold text-lg sm:text-xl tracking-tight text-emerald-600 dark:text-emerald-300">
                 Chaya Kada
               </span>
-              <span className="text-[10px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 block -mt-1">
+              <span className="text-[10px] sm:text-xs font-black text-amber-500 dark:text-amber-400 block -mt-1 tracking-wider uppercase">
                 CK RMS
               </span>
             </div>
+
           </Link>
         </div>
 
