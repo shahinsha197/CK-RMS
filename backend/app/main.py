@@ -5,15 +5,28 @@ from app.core.db import engine, Base
 from app.api import auth, users, menu, inventory, orders, kds, reports, notifications, websockets, staff_call
 from app.api import settings as shop_settings_router
 
-# Create database tables if not created
-Base.metadata.create_all(bind=engine)
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Create database tables on startup (non-fatal if DB is temporarily unreachable)
+    try:
+        Base.metadata.create_all(bind=engine)
+        print("✅ Database tables created/verified")
+    except Exception as e:
+        print(f"⚠️ Warning: Could not create database tables: {e}")
+        print("The app will continue — DB may be available later")
+    yield
+    # Shutdown cleanup (if needed)
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan
 )
 
 # CORS Configuration
