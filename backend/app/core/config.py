@@ -20,20 +20,22 @@ class Settings(BaseSettings):
     def DATABASE_URL(self) -> str:
         url = self.RAW_DATABASE_URL
         if url.startswith("postgresql"):
-            # Fix unencoded spaces or @ in password
-            # e.g., postgresql://user:pass@word@host:5432/db -> postgresql://user:pass%40word@host:5432/db
             try:
                 scheme, rest = url.split("://", 1)
                 if "@" in rest:
                     auth_part, host_part = rest.rsplit("@", 1)
                     if ":" in auth_part:
                         user_part, password_part = auth_part.split(":", 1)
+                        # Fix Supabase pooler username requirement (postgres.project_ref)
+                        if "pooler.supabase.com" in host_part and user_part == "postgres":
+                            user_part = "postgres.mjiesrwocgybcocjwvrq"
                         import urllib.parse
                         clean_pass = urllib.parse.quote(urllib.parse.unquote(password_part))
                         return f"{scheme}://{user_part}:{clean_pass}@{host_part}"
             except Exception:
                 pass
         return url
+
 
     
     # Supabase Storage (for product image uploads in production)
