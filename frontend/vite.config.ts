@@ -3,13 +3,22 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  define: {
+    'import.meta.env.VITE_API_URL': JSON.stringify(
+      process.env.VITE_API_URL || 'https://ck-rms-production.up.railway.app/api/v1'
+    ),
+    'import.meta.env.VITE_WS_URL': JSON.stringify(
+      process.env.VITE_WS_URL || 'wss://ck-rms-production.up.railway.app'
+    ),
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
+
   server: {
     host: true,           // Bind to all interfaces (0.0.0.0) — enables phone access
     port: 5173,
@@ -26,4 +35,5 @@ export default defineConfig({
       },
     },
   },
-});
+}));
+
