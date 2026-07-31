@@ -2,7 +2,9 @@ import axios from 'axios';
 
 const getApiUrl = () => {
   try {
-    return (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000/api/v1';
+    const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000/api/v1';
+    console.log('[API] Connecting to:', API_BASE_URL);
+    return API_BASE_URL;
   } catch (e) {
     return 'http://localhost:8000/api/v1';
   }
