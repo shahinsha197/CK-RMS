@@ -36,12 +36,12 @@ export const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         
         {/* Left Mobile Menu Toggle & Brand Logo */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {isAuthenticated && (
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              title="Toggle mobile menu"
+              className="xl:hidden p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              title="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -59,19 +59,24 @@ export const Navbar: React.FC = () => {
                 ? '/pos'
                 : '/admin/reports'
             }
-            className="flex items-center gap-2.5 group"
+            className="flex items-center gap-2 sm:gap-2.5 group shrink-0"
           >
-            <img src="/logo.png" alt="Chaya Kada Logo" className="w-12 h-12 object-contain drop-shadow-md group-hover:scale-105 transition-transform" />
-            <div>
-              <span className="font-extrabold text-lg sm:text-xl tracking-tight text-brand-500 dark:text-emerald-400">
+            <img 
+              src="/logo.png" 
+              alt="Chaya Kada Logo" 
+              className="w-9 h-9 sm:w-11 sm:h-11 object-contain drop-shadow-md group-hover:scale-105 transition-transform shrink-0" 
+            />
+            <div className="flex flex-col justify-center min-w-0">
+              <span className="font-black text-base sm:text-xl tracking-tight text-brand-500 dark:text-emerald-400 whitespace-nowrap leading-none">
                 Chaya Kada
               </span>
-              <span className="text-[10px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 block -mt-1">
+              <span className="text-[10px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap mt-0.5 leading-none">
                 CK RMS
               </span>
             </div>
           </Link>
         </div>
+
 
         {/* Right Nav Actions */}
         <div className="flex items-center gap-2 sm:gap-4">
@@ -160,9 +165,10 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Slide-Out Drawer Navigation */}
+      {/* Mobile & Tablet Slide-Out Drawer Navigation */}
       {mobileMenuOpen && user && (
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-4 space-y-3 animate-fade-in shadow-2xl">
+        <div className="xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-4 space-y-3 animate-fade-in shadow-2xl">
+
           <div className="flex items-center justify-between px-2 pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
               <div className="text-sm font-black text-slate-900 dark:text-white">{user.full_name}</div>
