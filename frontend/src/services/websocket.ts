@@ -17,7 +17,7 @@ class WebSocketService {
 
     // In production: use VITE_WS_URL env var pointing to Railway backend
     // In local dev: auto-detect from current page URL
-    const wsBaseUrl = (import.meta as any).env?.VITE_WS_URL;
+    const wsBaseUrl = import.meta.env.VITE_WS_URL;
     let wsUrl: string;
     if (wsBaseUrl) {
       wsUrl = `${wsBaseUrl}/ws/${channel}`;
@@ -26,6 +26,7 @@ class WebSocketService {
       const host = window.location.hostname === 'localhost' ? 'localhost:8000' : window.location.host;
       wsUrl = `${protocol}//${host}/ws/${channel}`;
     }
+
 
 
     try {
