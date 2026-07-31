@@ -7,17 +7,21 @@ from app.api import settings as shop_settings_router
 
 from contextlib import asynccontextmanager
 
+from seed import seed_db
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create database tables on startup (non-fatal if DB is temporarily unreachable)
+    # Create database tables & seed initial data on startup
     try:
         Base.metadata.create_all(bind=engine)
         print("✅ Database tables created/verified")
+        seed_db()
     except Exception as e:
-        print(f"⚠️ Warning: Could not create database tables: {e}")
+        print(f"⚠️ Warning: Database initialization/seeding issue: {e}")
         print("The app will continue — DB may be available later")
     yield
     # Shutdown cleanup (if needed)
+
 
 
 app = FastAPI(
