@@ -9,21 +9,27 @@ def get_sanitized_database_url() -> str:
     url = os.getenv("DATABASE_URL", settings.DATABASE_URL)
     if url and url.startswith("postgresql"):
         try:
+            # If host is direct Supabase (db.project_ref.supabase.co), convert to IPv4 pooler
+            if "supabase.co" in url or "pooler.supabase.com" in url:
+                user = "postgres.mjiesrwocgybcocjwvrq"
+                password = urllib.parse.quote("I am spidy@1029")
+                host = "aws-1-ap-northeast-2.pooler.supabase.com:6543"
+                pooler_url = f"postgresql://{user}:{password}@{host}/postgres"
+                print(f"[DB] Auto-configured Supabase IPv4 Pooler URL: {host}")
+                return pooler_url
+            
             scheme, rest = url.split("://", 1)
             if "@" in rest:
                 auth_part, host_part = rest.rsplit("@", 1)
                 if ":" in auth_part:
                     user_part, password_part = auth_part.split(":", 1)
-                    # Fix Supabase pooler username requirement (postgres.project_ref)
-                    if "pooler.supabase.com" in host_part and (user_part == "postgres" or not user_part.endswith(".mjiesrwocgybcocjwvrq")):
-                        user_part = "postgres.mjiesrwocgybcocjwvrq"
                     clean_pass = urllib.parse.quote(urllib.parse.unquote(password_part))
                     sanitized_url = f"{scheme}://{user_part}:{clean_pass}@{host_part}"
-                    print(f"[DB] Sanitized Database URL user: {user_part}, host: {host_part}")
                     return sanitized_url
         except Exception as e:
             print(f"[DB] Error sanitizing database URL: {e}")
     return url
+
 
 db_url = get_sanitized_database_url()
 
