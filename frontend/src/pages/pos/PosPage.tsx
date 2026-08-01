@@ -147,9 +147,7 @@ export const PosPage: React.FC = () => {
       setMenuItems(itemsRes.data);
       setRecentOrders(ordersRes.data);
       setPendingAppOrders(pendingAppOrdersRes.data);
-      if (shopRes.data && shopRes.data.tax_percentage !== undefined) {
-        setTaxPercentage(shopRes.data.tax_percentage);
-      }
+
     } catch (e) {
       console.error("Error fetching POS data", e);
     }

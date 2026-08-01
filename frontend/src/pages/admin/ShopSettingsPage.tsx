@@ -134,51 +134,11 @@ export const ShopSettingsPage: React.FC = () => {
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-extrabold uppercase text-slate-500 mb-1">
-              CGST (%) *
-            </label>
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              max="50"
-              value={settings.cgst_percentage ?? 2.5}
-              onChange={(e) => {
-                const val = Number(e.target.value);
-                setSettings({
-                  ...settings,
-                  cgst_percentage: val,
-                  tax_percentage: val + (settings.sgst_percentage || 0)
-                });
-              }}
-              required
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
-            />
+          <div className="sm:col-span-2 p-3.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs text-emerald-800 dark:text-emerald-300 font-bold flex items-center gap-2">
+            <span>ℹ️</span>
+            <span>Tax configuration is item-specific. Modify CGST & SGST rates for individual items under <strong>Menu Management</strong>.</span>
           </div>
 
-          <div>
-            <label className="block text-xs font-extrabold uppercase text-slate-500 mb-1">
-              SGST (%) *
-            </label>
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              max="50"
-              value={settings.sgst_percentage ?? 2.5}
-              onChange={(e) => {
-                const val = Number(e.target.value);
-                setSettings({
-                  ...settings,
-                  sgst_percentage: val,
-                  tax_percentage: (settings.cgst_percentage || 0) + val
-                });
-              }}
-              required
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
-            />
-          </div>
 
           <div>
             <label className="block text-xs font-extrabold uppercase text-slate-500 mb-1">
