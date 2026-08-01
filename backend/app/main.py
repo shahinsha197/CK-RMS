@@ -22,7 +22,10 @@ async def lifespan(app: FastAPI):
             try:
                 conn.execute(text("ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS cgst_rate FLOAT DEFAULT 2.5;"))
                 conn.execute(text("ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS sgst_rate FLOAT DEFAULT 2.5;"))
-                print("[OK] Auto-migration executed: added cgst_rate & sgst_rate to menu_items")
+                conn.execute(text("UPDATE menu_items SET cgst_rate = 2.5 WHERE cgst_rate IS NULL;"))
+                conn.execute(text("UPDATE menu_items SET sgst_rate = 2.5 WHERE sgst_rate IS NULL;"))
+                print("[OK] Auto-migration executed: verified cgst_rate & sgst_rate columns")
+
             except Exception as migrate_err:
                 print(f"[INFO] Migration check note: {migrate_err}")
 

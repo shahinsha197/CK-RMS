@@ -296,6 +296,15 @@ def update_menu_item(
     db.commit()
     db.refresh(item)
 
+    live_status = item.live_inventory.is_in_stock if item.live_inventory else True
+    stock_qty = item.stock_inventory.current_stock if item.stock_inventory else None
+    
+    effective_available = item.is_available
+    if item.inventory_type == InventoryType.LIVE and not live_status:
+        effective_available = False
+    elif item.inventory_type == InventoryType.STOCK and (stock_qty is not None and stock_qty <= 0):
+        effective_available = False
+
     return MenuItemOut(
         id=item.id,
         category_id=item.category_id,
@@ -306,14 +315,17 @@ def update_menu_item(
         image_url=item.image_url,
         prep_time_minutes=item.prep_time_minutes,
         inventory_type=item.inventory_type,
-        is_available=item.is_available,
+        is_available=effective_available,
         is_featured=item.is_featured,
-        cgst_rate=getattr(item, 'cgst_rate', 2.5),
-        sgst_rate=getattr(item, 'sgst_rate', 2.5),
+        cgst_rate=float(getattr(item, 'cgst_rate', 2.5) if getattr(item, 'cgst_rate', None) is not None else 2.5),
+        sgst_rate=float(getattr(item, 'sgst_rate', 2.5) if getattr(item, 'sgst_rate', None) is not None else 2.5),
         display_order=getattr(item, 'display_order', 0),
+        live_stock_status=live_status,
+        current_stock=stock_qty,
         variants=[VariantOut.model_validate(v) for v in item.variants],
         addons=[AddonOut.model_validate(a) for a in item.addons]
     )
+
 
 
 @router.delete("/items/{item_id}")
