@@ -145,6 +145,9 @@ export const MenuManagementPage: React.FC = () => {
   const [itemPrice, setItemPrice] = useState<number>(15);
   const [itemPrepTime, setItemPrepTime] = useState<number>(5);
   const [itemInvType, setItemInvType] = useState<InventoryType>('live');
+  const [itemCgst, setItemCgst] = useState<number>(2.5);
+  const [itemSgst, setItemSgst] = useState<number>(2.5);
+
 
   // Variants & Addons builder
   const [variantsList, setVariantsList] = useState<{ name: string; price_adjustment: number }[]>([]);
@@ -230,7 +233,7 @@ export const MenuManagementPage: React.FC = () => {
     }
   };
 
-  const handleOpenCreateModal = () => {
+  const handleOpenCreateItem = () => {
     setEditingItem(null);
     setItemName('');
     setItemDesc('');
@@ -238,6 +241,8 @@ export const MenuManagementPage: React.FC = () => {
     setItemPrice(15);
     setItemPrepTime(5);
     setItemInvType('live');
+    setItemCgst(2.5);
+    setItemSgst(2.5);
     setVariantsList([]);
     setAddonsList([]);
     if (categories.length > 0) setItemCategoryId(categories[0].id);
@@ -253,6 +258,8 @@ export const MenuManagementPage: React.FC = () => {
     setItemPrice(item.base_price);
     setItemPrepTime(item.prep_time_minutes);
     setItemInvType(item.inventory_type);
+    setItemCgst(item.cgst_rate ?? 2.5);
+    setItemSgst(item.sgst_rate ?? 2.5);
     setVariantsList(item.variants.map(v => ({ name: v.name, price_adjustment: v.price_adjustment })));
     setAddonsList(item.addons.map(a => ({ name: a.name, price: a.price })));
     setShowItemModal(true);
@@ -269,6 +276,8 @@ export const MenuManagementPage: React.FC = () => {
         base_price: Number(itemPrice),
         prep_time_minutes: Number(itemPrepTime),
         inventory_type: itemInvType,
+        cgst_rate: Number(itemCgst),
+        sgst_rate: Number(itemSgst),
         is_available: true,
         variants: variantsList,
         addons: addonsList
@@ -409,9 +418,15 @@ export const MenuManagementPage: React.FC = () => {
                       {item.category_name}
                     </span>
                   </td>
-                  <td className="p-4 font-bold text-brand-600 dark:text-brand-400">
-                    ₹{item.base_price.toFixed(2)}
+                  <td className="p-4">
+                    <div className="font-extrabold text-brand-600 dark:text-brand-400">
+                      ₹{item.base_price.toFixed(2)}
+                    </div>
+                    <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                      Tax: {item.cgst_rate ?? 2.5}% CGST + {item.sgst_rate ?? 2.5}% SGST ({((item.cgst_rate ?? 2.5) + (item.sgst_rate ?? 2.5))}% Total)
+                    </div>
                   </td>
+
                   <td className="p-4">
                     <span className={`px-2 py-1 rounded-full text-[10px] font-extrabold uppercase ${
                       item.inventory_type === 'live'
@@ -653,11 +668,12 @@ export const MenuManagementPage: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label className="block text-xs font-bold mb-1">Base Price (₹) *</label>
               <input
                 type="number"
+                step="0.01"
                 value={itemPrice}
                 onChange={(e) => setItemPrice(Number(e.target.value))}
                 required
@@ -665,12 +681,29 @@ export const MenuManagementPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold mb-1">Prep Time (mins)</label>
+              <label className="block text-xs font-bold mb-1">CGST Rate (%) *</label>
               <input
                 type="number"
-                value={itemPrepTime}
-                onChange={(e) => setItemPrepTime(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold"
+                step="0.1"
+                min="0"
+                max="50"
+                value={itemCgst}
+                onChange={(e) => setItemCgst(Number(e.target.value))}
+                required
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-emerald-600 dark:text-emerald-400"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold mb-1">SGST Rate (%) *</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="50"
+                value={itemSgst}
+                onChange={(e) => setItemSgst(Number(e.target.value))}
+                required
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-emerald-600 dark:text-emerald-400"
               />
             </div>
             <div>
@@ -685,6 +718,7 @@ export const MenuManagementPage: React.FC = () => {
               </select>
             </div>
           </div>
+
 
           {/* Portion Variants Builder */}
           <div className="border-t-2 border-brand-400 dark:border-brand-600 pt-3 space-y-2 bg-brand-50/40 dark:bg-brand-950/20 rounded-xl px-3 pb-3">

@@ -286,15 +286,16 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, ord
         y += 4;
       }
 
-      const halfTax = (shopSettings.tax_percentage || 5.0) / 2;
+      const halfTax = order.tax_amount / 2;
 
-      doc.text(`CGST (${halfTax.toFixed(1)}%):`, leftMargin, y);
-      doc.text(`Rs.${(order.tax_amount / 2).toFixed(2)}`, rightMargin, y, { align: 'right' });
+      doc.text(`CGST (Itemized):`, leftMargin, y);
+      doc.text(`Rs.${halfTax.toFixed(2)}`, rightMargin, y, { align: 'right' });
       y += 4;
 
-      doc.text(`SGST (${halfTax.toFixed(1)}%):`, leftMargin, y);
-      doc.text(`Rs.${(order.tax_amount / 2).toFixed(2)}`, rightMargin, y, { align: 'right' });
+      doc.text(`SGST (Itemized):`, leftMargin, y);
+      doc.text(`Rs.${halfTax.toFixed(2)}`, rightMargin, y, { align: 'right' });
       y += 4;
+
 
       drawSolidLine(y);
       y += 4;
@@ -468,14 +469,15 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, ord
               )}
 
               <div className="flex justify-between">
-                <span>CGST ({((shopSettings.tax_percentage || 5.0) / 2).toFixed(1)}%):</span>
+                <span>CGST (Itemized):</span>
                 <span>₹{(order.tax_amount / 2).toFixed(2)}</span>
               </div>
 
               <div className="flex justify-between">
-                <span>SGST ({((shopSettings.tax_percentage || 5.0) / 2).toFixed(1)}%):</span>
+                <span>SGST (Itemized):</span>
                 <span>₹{(order.tax_amount / 2).toFixed(2)}</span>
               </div>
+
             </div>
 
             <div className="border-b-2 border-black border-solid my-2"></div>

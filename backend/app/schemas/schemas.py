@@ -114,6 +114,8 @@ class MenuItemCreate(BaseModel):
     inventory_type: InventoryType = InventoryType.LIVE
     is_available: bool = True
     is_featured: bool = False
+    cgst_rate: float = 2.5
+    sgst_rate: float = 2.5
     display_order: int = 0
     variants: List[VariantCreate] = []
     addons: List[AddonCreate] = []
@@ -128,6 +130,8 @@ class MenuItemUpdate(BaseModel):
     inventory_type: Optional[InventoryType] = None
     is_available: Optional[bool] = None
     is_featured: Optional[bool] = None
+    cgst_rate: Optional[float] = None
+    sgst_rate: Optional[float] = None
     display_order: Optional[int] = None
     variants: Optional[List[VariantCreate]] = None
     addons: Optional[List[AddonCreate]] = None
@@ -144,6 +148,8 @@ class MenuItemOut(BaseModel):
     inventory_type: InventoryType
     is_available: bool
     is_featured: bool
+    cgst_rate: float = 2.5
+    sgst_rate: float = 2.5
     display_order: int = 0
     live_stock_status: Optional[bool] = True
     current_stock: Optional[int] = None
@@ -152,6 +158,7 @@ class MenuItemOut(BaseModel):
 
     class Config:
         from_attributes = True
+
 
 class ReorderItem(BaseModel):
     id: int

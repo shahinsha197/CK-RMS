@@ -54,11 +54,14 @@ export interface MenuItem {
   inventory_type: InventoryType;
   is_available: boolean;
   is_featured: boolean;
+  cgst_rate?: number;
+  sgst_rate?: number;
   live_stock_status?: boolean;
   current_stock?: number;
   variants: Variant[];
   addons: Addon[];
 }
+
 
 export interface LiveInventory {
   id: number;

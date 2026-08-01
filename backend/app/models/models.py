@@ -113,8 +113,11 @@ class MenuItem(Base):
     inventory_type: Mapped[InventoryType] = mapped_column(SQLEnum(InventoryType), default=InventoryType.LIVE)
     is_available: Mapped[bool] = mapped_column(Boolean, default=True)
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False)
+    cgst_rate: Mapped[float] = mapped_column(Float, default=2.5)
+    sgst_rate: Mapped[float] = mapped_column(Float, default=2.5)
     display_order: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+
 
     category: Mapped["Category"] = relationship("Category", back_populates="items")
     variants: Mapped[List["MenuItemVariant"]] = relationship("MenuItemVariant", back_populates="menu_item", cascade="all, delete-orphan")

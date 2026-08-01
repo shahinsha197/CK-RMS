@@ -194,6 +194,9 @@ def get_menu_items(
             inventory_type=item.inventory_type,
             is_available=effective_available,
             is_featured=item.is_featured,
+            cgst_rate=getattr(item, 'cgst_rate', 2.5),
+            sgst_rate=getattr(item, 'sgst_rate', 2.5),
+            display_order=getattr(item, 'display_order', 0),
             live_stock_status=live_status,
             current_stock=stock_qty,
             variants=[VariantOut.model_validate(v) for v in item.variants],
@@ -252,9 +255,13 @@ def create_menu_item(
         inventory_type=menu_item.inventory_type,
         is_available=menu_item.is_available,
         is_featured=menu_item.is_featured,
+        cgst_rate=getattr(menu_item, 'cgst_rate', 2.5),
+        sgst_rate=getattr(menu_item, 'sgst_rate', 2.5),
+        display_order=getattr(menu_item, 'display_order', 0),
         variants=[VariantOut.model_validate(v) for v in menu_item.variants],
         addons=[AddonOut.model_validate(a) for a in menu_item.addons]
     )
+
 
 @router.put("/items/{item_id}", response_model=MenuItemOut)
 def update_menu_item(
@@ -300,9 +307,13 @@ def update_menu_item(
         inventory_type=item.inventory_type,
         is_available=item.is_available,
         is_featured=item.is_featured,
+        cgst_rate=getattr(item, 'cgst_rate', 2.5),
+        sgst_rate=getattr(item, 'sgst_rate', 2.5),
+        display_order=getattr(item, 'display_order', 0),
         variants=[VariantOut.model_validate(v) for v in item.variants],
         addons=[AddonOut.model_validate(a) for a in item.addons]
     )
+
 
 @router.delete("/items/{item_id}")
 def delete_menu_item(

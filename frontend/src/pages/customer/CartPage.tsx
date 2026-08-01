@@ -62,8 +62,27 @@ export const CartPage: React.FC = () => {
     setDiscountAmount(0);
   };
 
-  const tax = Math.max(0, (subtotal - discountAmount) * 0.05);
+  const itemDiscountRatio = subtotal > 0 ? Math.max(0, subtotal - discountAmount) / subtotal : 1;
+  let totalCgst = 0;
+  let totalSgst = 0;
+
+  items.forEach((entry) => {
+    const base = entry.menuItem.base_price;
+    const varAdj = entry.selectedVariant ? entry.selectedVariant.price_adjustment : 0;
+    const addTot = entry.selectedAddons.reduce((sum, a) => sum + a.price, 0);
+    const itemSubtotal = (base + varAdj + addTot) * entry.quantity;
+    const discountedSubtotal = itemSubtotal * itemDiscountRatio;
+
+    const cgstRate = entry.menuItem.cgst_rate ?? 2.5;
+    const sgstRate = entry.menuItem.sgst_rate ?? 2.5;
+
+    totalCgst += discountedSubtotal * (cgstRate / 100);
+    totalSgst += discountedSubtotal * (sgstRate / 100);
+  });
+
+  const tax = totalCgst + totalSgst;
   const finalTotal = Math.max(0, subtotal - discountAmount + tax);
+
 
   const handlePlaceOrder = async () => {
     setError('');
@@ -381,14 +400,15 @@ export const CartPage: React.FC = () => {
             <span>-₹{discountAmount.toFixed(2)}</span>
           </div>
         )}
-        <div className="flex justify-between text-slate-600 dark:text-slate-400">
-          <span>CGST (2.5%):</span>
-          <span>₹{(tax / 2).toFixed(2)}</span>
+        <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+          <span>CGST (Itemized):</span>
+          <span>₹{totalCgst.toFixed(2)}</span>
         </div>
-        <div className="flex justify-between text-slate-600 dark:text-slate-400">
-          <span>SGST (2.5%):</span>
-          <span>₹{(tax / 2).toFixed(2)}</span>
+        <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+          <span>SGST (Itemized):</span>
+          <span>₹{totalSgst.toFixed(2)}</span>
         </div>
+
         <div className="border-t border-slate-200 dark:border-slate-800 pt-2 flex justify-between text-base font-extrabold text-slate-900 dark:text-white">
           <span>Total Payable:</span>
           <span className="text-brand-600 dark:text-brand-400">₹{finalTotal.toFixed(2)}</span>

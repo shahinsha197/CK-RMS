@@ -241,13 +241,33 @@ export const PosPage: React.FC = () => {
     }, 0);
 
     const disc = discountInput;
-    const tax = Math.max(0, (subtotal - disc) * (taxPercentage / 100));
+    const itemDiscountRatio = subtotal > 0 ? Math.max(0, subtotal - disc) / subtotal : 1;
+
+    let totalCgst = 0;
+    let totalSgst = 0;
+
+    posCart.forEach((entry) => {
+      const base = entry.item.base_price;
+      const varAdj = entry.variant ? entry.variant.price_adjustment : 0;
+      const addTot = entry.addons.reduce((sum, a) => sum + a.price, 0);
+      const itemSubtotal = (base + varAdj + addTot) * entry.quantity;
+      const discountedSubtotal = itemSubtotal * itemDiscountRatio;
+
+      const cgstRate = entry.item.cgst_rate ?? 2.5;
+      const sgstRate = entry.item.sgst_rate ?? 2.5;
+
+      totalCgst += discountedSubtotal * (cgstRate / 100);
+      totalSgst += discountedSubtotal * (sgstRate / 100);
+    });
+
+    const tax = totalCgst + totalSgst;
     const finalTotal = Math.max(0, subtotal - disc + tax);
 
-    return { subtotal, disc, tax, finalTotal };
+    return { subtotal, disc, cgst: totalCgst, sgst: totalSgst, tax, finalTotal };
   };
 
-  const { subtotal, disc, tax, finalTotal } = calculateTotals();
+  const { subtotal, disc, cgst, sgst, tax, finalTotal } = calculateTotals();
+
 
   const handleCheckoutClick = () => {
     if (posCart.length === 0) return;
@@ -807,15 +827,16 @@ export const PosPage: React.FC = () => {
                 />
               </div>
 
-              <div className="flex justify-between text-slate-500 text-[11px]">
-                <span>CGST ({(taxPercentage / 2).toFixed(1)}%):</span>
-                <span>₹{(tax / 2).toFixed(2)}</span>
+              <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">
+                <span>CGST (Itemized):</span>
+                <span>₹{cgst.toFixed(2)}</span>
               </div>
               
-              <div className="flex justify-between text-slate-500 text-[11px]">
-                <span>SGST ({(taxPercentage / 2).toFixed(1)}%):</span>
-                <span>₹{(tax / 2).toFixed(2)}</span>
+              <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">
+                <span>SGST (Itemized):</span>
+                <span>₹{sgst.toFixed(2)}</span>
               </div>
+
               
               <div className="flex justify-between text-base font-extrabold text-slate-900 dark:text-white pt-1">
                 <span>Total Payable:</span>
