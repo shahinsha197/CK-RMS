@@ -721,34 +721,34 @@ export const MenuManagementPage: React.FC = () => {
 
 
           {/* Portion Variants Builder */}
-          <div className="border-t-2 border-brand-400 dark:border-brand-600 pt-3 space-y-2 bg-brand-50/40 dark:bg-brand-950/20 rounded-xl px-3 pb-3">
-            <label className="block text-xs font-black text-brand-700 dark:text-brand-400 uppercase tracking-wider">Portion Variants (Optional)</label>
+          <div className="border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 space-y-3">
+            <label className="block text-xs font-black text-brand-600 dark:text-brand-400 uppercase tracking-wider">Portion Variants (Optional)</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={varNameInput}
                 onChange={(e) => setVarNameInput(e.target.value)}
                 placeholder="Variant name (e.g. Flask)"
-                className="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
+                className="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none"
               />
               <input
                 type="number"
                 value={varPriceInput}
                 onChange={(e) => setVarPriceInput(Number(e.target.value))}
                 placeholder="Price +/-"
-                className="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
+                className="w-24 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleAddVariant}
-                className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs rounded-xl shadow-sm"
+                className="px-4 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95"
               >
                 Add
               </button>
             </div>
 
             {variantsList.map((v, i) => (
-              <div key={i} className="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700">
+              <div key={i} className="text-xs bg-white dark:bg-slate-900/90 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700 shadow-sm">
                 <input
                   type="text"
                   value={v.name}
@@ -757,7 +757,7 @@ export const MenuManagementPage: React.FC = () => {
                     updated[i].name = e.target.value;
                     setVariantsList(updated);
                   }}
-                  className="flex-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
                   placeholder="Variant Name"
                 />
                 <div className="flex items-center gap-1">
@@ -770,14 +770,14 @@ export const MenuManagementPage: React.FC = () => {
                       updated[i].price_adjustment = Number(e.target.value);
                       setVariantsList(updated);
                     }}
-                    className="w-20 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-right"
+                    className="w-20 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-right text-slate-900 dark:text-white"
                     placeholder="+/- Adj"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setVariantsList(variantsList.filter((_, idx) => idx !== i))}
-                  className="text-red-500 hover:text-red-700 font-black px-1 text-sm"
+                  className="text-red-500 hover:text-red-700 font-black px-1.5 py-1 text-sm hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors"
                   title="Remove Variant"
                 >
                   ✕
@@ -787,34 +787,34 @@ export const MenuManagementPage: React.FC = () => {
           </div>
 
           {/* Addons Builder */}
-          <div className="border-t-2 border-brand-400 dark:border-brand-600 pt-3 space-y-2 bg-brand-50/40 dark:bg-brand-950/20 rounded-xl px-3 pb-3">
-            <label className="block text-xs font-black text-brand-700 dark:text-brand-400 uppercase tracking-wider">Add-ons (Optional)</label>
+          <div className="border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 space-y-3">
+            <label className="block text-xs font-black text-brand-600 dark:text-brand-400 uppercase tracking-wider">Add-ons (Optional)</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={addonNameInput}
                 onChange={(e) => setAddonNameInput(e.target.value)}
                 placeholder="Addon name (e.g. Extra Ginger)"
-                className="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
+                className="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none"
               />
               <input
                 type="number"
                 value={addonPriceInput}
                 onChange={(e) => setAddonPriceInput(Number(e.target.value))}
                 placeholder="Price"
-                className="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400"
+                className="w-24 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-xs placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleAddAddon}
-                className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs rounded-xl shadow-sm"
+                className="px-4 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95"
               >
                 Add
               </button>
             </div>
 
             {addonsList.map((a, i) => (
-              <div key={i} className="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700">
+              <div key={i} className="text-xs bg-white dark:bg-slate-900/90 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-200 dark:border-slate-700 shadow-sm">
                 <input
                   type="text"
                   value={a.name}
@@ -823,7 +823,7 @@ export const MenuManagementPage: React.FC = () => {
                     updated[i].name = e.target.value;
                     setAddonsList(updated);
                   }}
-                  className="flex-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white"
                   placeholder="Addon Name"
                 />
                 <div className="flex items-center gap-1">
@@ -836,14 +836,14 @@ export const MenuManagementPage: React.FC = () => {
                       updated[i].price = Number(e.target.value);
                       setAddonsList(updated);
                     }}
-                    className="w-20 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-right"
+                    className="w-20 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-right text-slate-900 dark:text-white"
                     placeholder="Price"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setAddonsList(addonsList.filter((_, idx) => idx !== i))}
-                  className="text-red-500 hover:text-red-700 font-black px-1 text-sm"
+                  className="text-red-500 hover:text-red-700 font-black px-1.5 py-1 text-sm hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors"
                   title="Remove Addon"
                 >
                   ✕
@@ -852,8 +852,11 @@ export const MenuManagementPage: React.FC = () => {
             ))}
           </div>
 
-          <button type="submit" className="w-full py-3 bg-brand-500 text-white font-bold text-xs rounded-xl shadow-md">
-            {editingItem ? 'Save Item & Variant Changes' : 'Create Menu Item'}
+          <button
+            type="submit"
+            className="w-full py-3.5 bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-sm rounded-xl shadow-lg shadow-brand-500/20 transition-all active:scale-95"
+          >
+            {editingItem ? 'Update Menu Item' : 'Create Menu Item'}
           </button>
         </form>
       </Modal>
