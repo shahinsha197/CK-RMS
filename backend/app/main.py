@@ -15,11 +15,23 @@ async def lifespan(app: FastAPI):
     try:
         Base.metadata.create_all(bind=engine)
         print("[OK] Database tables created/verified")
+        
+        # Auto-migrate newly added columns for existing tables
+        with engine.begin() as conn:
+            from sqlalchemy import text
+            try:
+                conn.execute(text("ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS cgst_rate FLOAT DEFAULT 2.5;"))
+                conn.execute(text("ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS sgst_rate FLOAT DEFAULT 2.5;"))
+                print("[OK] Auto-migration executed: added cgst_rate & sgst_rate to menu_items")
+            except Exception as migrate_err:
+                print(f"[INFO] Migration check note: {migrate_err}")
+
         seed_db()
     except Exception as e:
         print(f"[WARNING] Database initialization/seeding issue: {e}")
         print("[INFO] The app will continue — DB may be available later")
     yield
+
     # Shutdown cleanup (if needed)
 
 

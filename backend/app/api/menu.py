@@ -194,8 +194,9 @@ def get_menu_items(
             inventory_type=item.inventory_type,
             is_available=effective_available,
             is_featured=item.is_featured,
-            cgst_rate=getattr(item, 'cgst_rate', 2.5),
-            sgst_rate=getattr(item, 'sgst_rate', 2.5),
+            cgst_rate=float(getattr(item, 'cgst_rate', 2.5) if getattr(item, 'cgst_rate', None) is not None else 2.5),
+            sgst_rate=float(getattr(item, 'sgst_rate', 2.5) if getattr(item, 'sgst_rate', None) is not None else 2.5),
+
             display_order=getattr(item, 'display_order', 0),
             live_stock_status=live_status,
             current_stock=stock_qty,
