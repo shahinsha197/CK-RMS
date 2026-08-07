@@ -1,16 +1,17 @@
 # CK RMS (Chaya Kada Restaurant Management System)
 
-> **Version:** 1.0  
-> **Type:** Multi-Restaurant Cloud Restaurant Management System (SaaS)  
-> **Platforms:** Android, iOS, Windows, macOS, Customer Website
+**Version:** 2.0  
+**Type:** Cloud Native Multi-Restaurant Management System  
+**Architecture:** SaaS Platform  
+**Platforms:** Android • iOS • Windows • macOS • Customer Website
 
 ---
 
 # Vision
 
-CK RMS is a cloud-based Restaurant Management System designed to manage multiple restaurants from a single platform while keeping each restaurant completely isolated using a unique **Restaurant ID**.
+CK RMS is a modern cloud-native Restaurant Management System designed for restaurants, cafés and food businesses.
 
-Unlike traditional POS software, CK RMS is designed as a scalable SaaS platform capable of serving hundreds of restaurants.
+Unlike traditional POS software, CK RMS is built as a SaaS platform where multiple restaurants operate independently under a single platform while remaining completely isolated using a unique **Restaurant ID**.
 
 ---
 
@@ -19,32 +20,36 @@ Unlike traditional POS software, CK RMS is designed as a scalable SaaS platform 
 - Universal Customer App
 - Universal Staff App
 - Platform Admin Portal
-- Restaurant isolation using Restaurant ID
-- Cloud-first architecture
-- Real-time synchronization
-- Cross-platform applications
-- Role-based access control
-- Modular and scalable design
+- Universal Customer Website
+- Restaurant Isolation using Restaurant ID
+- Cloud Native
+- Real-time Synchronization
+- Modular Architecture
+- Role Based Access Control
+- Cross Platform Applications
+- Session Based Dining
+- Offline Ready (Future)
 
 ---
 
-# Platform Architecture
+# System Architecture
 
 ```
-                         CK RMS CLOUD
+                              CK RMS CLOUD
 
-             FastAPI Backend + WebSocket Server
-                     PostgreSQL Database
+               FastAPI Backend + WebSocket + REST APIs
 
-                            │
+                        PostgreSQL Database
 
-        ┌───────────────────┼───────────────────┐
+                                │
 
-        │                   │                   │
+        ┌───────────────────────┼────────────────────────┐
 
- Customer App          Staff App         Platform Admin
+        │                       │                        │
 
-(Android/iOS/Windows) (Flutter)            (Web)
+ Customer App              Staff App            Platform Admin
+
+(Android/iOS/Windows)       (Flutter)             (Web Portal)
 
         │
 
@@ -52,67 +57,110 @@ Unlike traditional POS software, CK RMS is designed as a scalable SaaS platform 
 (Same APIs as Customer App)
 ```
 
+There is **one backend**.
+
+There is **one customer app**.
+
+There is **one staff app**.
+
+There is **one customer website**.
+
+Restaurants are separated using **Restaurant IDs**, not separate apps or subdomains.
+
+---
+
+# Restaurant Architecture
+
+Every restaurant receives
+
+- Restaurant Name
+- Restaurant ID
+- Manager Account
+- Menu
+- Inventory
+- Customers
+- Orders
+- Reports
+- Settings
+- QR Codes
+- Table Tablets
+
+Example
+
+```
+Restaurant
+
+Chaya Kada Mysore
+
+Restaurant ID
+
+CKM001
+```
+
+Restaurant ID never changes.
+
+Every business record is linked using
+
+```
+restaurant_id
+```
+
 ---
 
 # Applications
 
-There are only **four interfaces** in the entire platform.
-
 ## 1. Customer App
 
-One application.
+Universal application.
 
 Supports every restaurant.
 
-Platforms
-
-- Android
-- iPhone
-- Windows
-- macOS
-
-Features
+### Features
 
 - Login
 - Register
-- Choose Restaurant
+- Restaurant Selection
 - Dine In
 - Takeaway
 - Browse Menu
 - Search Menu
-- Add to Cart
+- Categories
+- Add To Cart
 - Checkout
 - Order Tracking
 - Notifications
 - Order History
 - Profile
+- Loyalty
+- Rewards
+- Birthday Offers
+- Student Discounts
 
 ---
 
 ## 2. Customer Website
 
-The website is identical to the customer application.
+Exactly the same functionality as Customer App.
 
-It provides
+Uses same APIs.
+
+Features
 
 - Login
 - Register
 - Restaurant Selection
-- Menu
 - Ordering
 - Tracking
+- Rewards
 - Notifications
-- Order History
-
-Uses exactly the same backend APIs.
 
 ---
 
-## 3. Staff Application
+## 3. Staff App
 
 Universal application.
 
-The interface changes according to staff role.
+Interface depends on logged in role.
 
 Roles
 
@@ -125,9 +173,16 @@ Roles
 
 ## 4. Platform Admin Portal
 
-Web dashboard.
-
 Accessible only by Platform Admin.
+
+Functions
+
+- Restaurant Creation
+- Monitoring
+- Analytics
+- Health Monitoring
+- Backup Management
+- Platform Settings
 
 ---
 
@@ -153,345 +208,60 @@ Counter Staff   Kitchen Staff
 
 # Platform Admin
 
-Platform Admin manages the platform.
+Platform Admin controls the platform.
 
-Platform Admin does NOT manage restaurant operations.
-
-Responsibilities
+Can
 
 - Create Restaurants
 - Suspend Restaurants
 - Activate Restaurants
-- View Restaurant Health
-- View Performance
+- Monitor Performance
+- Monitor Health
 - Platform Analytics
 - Database Monitoring
-- Backup Management
+- Backups
 - Platform Settings
 
 Cannot
 
 - Create Restaurant Staff
-- Edit Menu
+- Edit Restaurant Menu
 - Edit Inventory
 - Cancel Orders
-- Edit Restaurant Settings
+- Modify Restaurant Data
 
 ---
 
-# Restaurant
+# Restaurant Manager
 
-Every restaurant receives
+Restaurant Owner / Manager.
 
-- Restaurant Name
-- Restaurant ID
-- Manager Account
+Can access
+
+- Counter
+- Kitchen
+- Inventory
+- Reports
+- Staff
+- Customers
 - Menu
-- Inventory
-- Staff
-- Customers
-- Orders
-- Reports
-- Settings
-
-Example
-
-```
-Restaurant Name
-
-Chaya Kada Mysore
-
-Restaurant ID
-
-CKM001
-```
-
-Restaurant ID never changes.
-
----
-
-# Restaurant Workflow
-
-Platform Admin
-
-↓
-
-Create Restaurant
-
-↓
-
-System Generates
-
-- Restaurant ID
-- Manager Account
-- Restaurant Configuration
-- Default Menu Categories
-- QR Codes
-
-↓
-
-Restaurant Ready
-
----
-
-# Restaurant Identification
-
-Every record belongs to one restaurant.
-
-Examples
-
-- Orders
-- Menu Items
-- Inventory
-- Staff
-- Customers
-- Reports
-- Notifications
-
-All linked using
-
-```
-restaurant_id
-```
-
----
-
-# Customer Workflow
-
-```
-Open App
-
-↓
-
-Login
-
-↓
-
-Choose Restaurant
-
-↓
-
-Choose
-
-• Dine In
-
-• Takeaway
-
-↓
-
-Browse Menu
-
-↓
-
-Cart
-
-↓
-
-Checkout
-
-↓
-
-Kitchen
-
-↓
-
-Track Order
-
-↓
-
-Completed
-```
-
-If customer scans QR
-
-Restaurant is selected automatically.
-
-If QR includes table
-
-Table Number is selected automatically.
-
----
-
-# Dine In Workflow
-
-```
-Customer
-
-↓
-
-Restaurant
-
-↓
-
-Dine In
-
-↓
-
-Table Number
-
-↓
-
-Browse Menu
-
-↓
-
-Checkout
-
-↓
-
-Kitchen
-
-↓
-
-Food Prepared
-
-↓
-
-Served
-
-↓
-
-Completed
-```
-
----
-
-# Takeaway Workflow
-
-```
-Customer
-
-↓
-
-Restaurant
-
-↓
-
-Takeaway
-
-↓
-
-Browse Menu
-
-↓
-
-Checkout
-
-↓
-
-Kitchen
-
-↓
-
-Preparing
-
-↓
-
-Ready
-
-↓
-
-Notification
-
-↓
-
-Pickup
-
-↓
-
-Completed
-```
-
----
-
-# Counter Workflow
-
-Counter Staff can
-
-- Create Orders
-- Search Orders
-- Edit Orders
-- Accept Payment
-- Print Receipt
-- Reprint Receipt
-
-Workflow
-
-```
-New Order
-
-↓
-
-Dine In
-
-or
-
-Takeaway
-
-↓
-
-Select Items
-
-↓
-
-Payment
-
-↓
-
-Kitchen
-
-↓
-
-Completed
-```
-
-Cannot
-
-- Inventory
-- Reports
-- Menu Management
-- Staff
-
----
-
-# Kitchen Workflow
-
-Kitchen Staff receives every order instantly.
-
-Workflow
-
-```
-New
-
-↓
-
-Accepted
-
-↓
-
-Preparing
-
-↓
-
-Ready
-
-↓
-
-Completed
-```
-
-Kitchen cannot
-
-- Take Payment
-- Modify Menu
-- Inventory
+- Restaurant Settings
+
+Can
+
+- Create Staff
+- Delete Staff
+- Assign Roles
+- Edit Menu
+- Edit Categories
+- Restaurant Details
 - Reports
 
 ---
 
-# Supervisor Workflow
+# Restaurant Supervisor
 
-Supervisor can do everything
+Can do everything
 
 Counter
 
@@ -499,13 +269,12 @@ Counter
 
 Kitchen
 
-Additional Permissions
+Additional
 
-- Inventory Management
-- Live Inventory
-- Prepared Inventory
-- Stock Updates
-- Wastage Management
+- Inventory
+- Live Stock
+- Prepared Stock
+- Wastage
 - Sales Summary
 - Sales History
 
@@ -517,130 +286,379 @@ Cannot
 
 ---
 
-# Restaurant Manager Workflow
+# Counter Staff
 
-Manager has full restaurant control.
+Can
 
-Manager can
-
-Counter
-
-Kitchen
-
-Supervisor
-
-+
-
-Create Staff
-
-Delete Staff
-
-Assign Roles
-
-Menu Categories
-
-Menu Items
-
-Restaurant Details
-
-Restaurant Settings
-
-Reports
-
-Inventory
-
-Customers
+- New Orders
+- Edit Orders
+- Payments
+- Print Receipt
+- Reprint Receipt
+- Search Orders
 
 Cannot
 
-Create Restaurants
+- Inventory
+- Reports
+- Staff
+- Menu
 
 ---
 
-# Inventory System
+# Kitchen Staff
 
-There are TWO inventory systems.
+Can
+
+- View Orders
+- Accept Orders
+- Preparing
+- Ready
+- Completed
+
+Cannot
+
+- Payments
+- Inventory
+- Reports
+- Menu
 
 ---
 
-## Live Preparation Inventory
+# Ordering Channels
 
-Examples
-
-- Tea
-- Coffee
-- Juice
-- Milkshake
-- Sandwich
-
-Tracks only
+CK RMS supports **5 ordering channels**
 
 ```
-In Stock
+Customer
 
-Out Of Stock
+      │
+
+────────────────────────────────────────────
+
+Customer App
+
+Customer Website
+
+Table Tablet POS
+
+Self Checkout Kiosk
+
+Counter POS
 ```
 
-No quantity tracking.
+---
+
+# 1. Customer App
+
+Eligible for
+
+✅ Loyalty
+
+✅ Birthday Offers
+
+✅ Student Discount
+
+✅ Rewards
 
 ---
 
-## Prepared Stock Inventory
+# 2. Customer Website
 
-Examples
+Eligible for
 
-- Veg Puff
-- Egg Puff
-- Chicken Puff
-- Samosa
-- Brownie
-- Cookies
+✅ Loyalty
 
-Tracks
+✅ Birthday Offers
 
-- Opening Stock
-- Current Stock
-- Sold
-- Remaining
-- Wastage
-- Closing Stock
-
-Automatically becomes
-
-Out Of Stock
-
-when quantity reaches zero.
+✅ Student Discount
 
 ---
 
-# Menu Management
+# 3. Table Tablet POS
 
-Manager can manage
+Android tablet fixed on every table.
 
-Categories
+No QR required.
 
-Items
+Restaurant and Table are automatically assigned.
 
-Variants
+### Session Workflow
 
-Add-ons
+```
+Customer Sits
 
-Preparation Time
+↓
 
-Price
+Start Session
 
-Availability
+↓
 
-Tax
+Enter Name
 
-Images
+↓
+
+Enter Phone
+
+↓
+
+OTP Verification
+
+↓
+
+Session Created
+
+↓
+
+Browse Menu
+
+↓
+
+Order
+
+↓
+
+Kitchen
+
+↓
+
+Order Again
+
+↓
+
+Kitchen
+
+↓
+
+Bill Keeps Growing
+
+↓
+
+Request Bill
+
+↓
+
+Counter Payment
+
+↓
+
+Logout
+
+↓
+
+Tablet Reset
+```
 
 ---
 
-# Order Lifecycle
+## Session
+
+One dining session per table.
+
+Example
+
+```
+Session
+
+Restaurant
+
+CKM001
+
+Table
+
+8
+
+Customer
+
+Rahul
+
+Orders
+
+Tea
+
+Coffee
+
+Puff
+
+Brownie
+
+Current Bill
+
+₹465
+```
+
+Every order joins the same session.
+
+One payment.
+
+Session ends only after
+
+- Payment
+- Logout
+
+or
+
+Manager closes session.
+
+---
+
+# 4. Self Checkout Kiosk
+
+Used for Takeaway.
+
+Workflow
+
+```
+Start
+
+↓
+
+Login (Optional)
+
+↓
+
+Browse Menu
+
+↓
+
+Checkout
+
+↓
+
+Payment
+
+↓
+
+Kitchen
+
+↓
+
+Ready
+
+↓
+
+Pickup
+```
+
+---
+
+# 5. Counter POS
+
+Counter staff creates order.
+
+Can be
+
+Guest
+
+or
+
+Registered Customer
+
+Workflow
+
+```
+New Order
+
+↓
+
+Guest
+
+or
+
+Registered Customer
+
+↓
+
+Order
+
+↓
+
+Payment
+
+↓
+
+Receipt
+```
+
+---
+
+# Loyalty Eligibility
+
+| Ordering Method | Loyalty | Birthday | Student | Order History |
+|----------------|----------|-----------|----------|---------------|
+| Customer App | ✅ | ✅ | ✅ | ✅ |
+| Customer Website | ✅ | ✅ | ✅ | ✅ |
+| Table Tablet | Claim Later | Claim Later | Claim Later | ✅ |
+| Self Checkout | Claim Later | Claim Later | Claim Later | ✅ |
+| Counter POS Guest | Claim Later | Claim Later | Claim Later | ❌ |
+| Counter POS Logged In | ✅ | ✅ | ✅ | ✅ |
+
+---
+
+# Receipt Claim
+
+If customer orders through
+
+- Table Tablet
+- Self Checkout
+- Counter POS
+
+they can claim rewards later.
+
+Receipt contains
+
+- Receipt QR
+- Receipt Number
+- Claim Code
+
+Workflow
+
+```
+Receipt Paid
+
+↓
+
+Open CK App
+
+↓
+
+Scan Receipt QR
+
+↓
+
+Receipt Verified
+
+↓
+
+Points
+
+↓
+
+Rewards Applied
+```
+
+Rules
+
+- Claim within 24 hours
+- One claim per receipt
+- Fully paid receipt only
+
+---
+
+# Order Workflow
 
 ```
 Order Created
+
+↓
+
+Pending
+
+(60 Seconds)
+
+↓
+
+Waiting For Kitchen
 
 ↓
 
@@ -663,24 +681,283 @@ Completed
 Archived
 ```
 
-Cancelled orders remain in history.
+---
+
+# 60 Second Rule
+
+Every order enters
+
+Pending
+
+for 60 seconds.
+
+During this time
+
+Customer can
+
+- Cancel
+- Modify Order
+
+Kitchen can
+
+- See order
+- View countdown
+
+Kitchen cannot
+
+- Accept
+- Prepare
+
+After 60 seconds
+
+Kitchen receives notification
+
+Accept button becomes enabled.
+
+---
+
+# Kitchen Dashboard
+
+```
+Order #1025
+
+Pending
+
+00:28 Remaining
+
+Accept
+
+(Disabled)
+```
+
+After timer
+
+```
+Order #1025
+
+Ready For Acceptance
+
+Accept
+```
+
+---
+
+# Inventory System
+
+Two inventory systems.
+
+---
+
+## Live Preparation
+
+Examples
+
+- Tea
+- Coffee
+- Juice
+- Milkshake
+- Sandwich
+
+Tracks
+
+```
+In Stock
+
+Out Of Stock
+```
+
+No quantity.
+
+---
+
+## Prepared Stock
+
+Examples
+
+- Puff
+- Samosa
+- Brownie
+- Cookies
+
+Tracks
+
+- Opening Stock
+- Current Stock
+- Sold
+- Remaining
+- Wastage
+- Closing Stock
+
+Automatically
+
+Out Of Stock
+
+when stock reaches zero.
+
+---
+
+# Menu Management
+
+Restaurant Manager
+
+Can manage
+
+- Categories
+- Items
+- Variants
+- Add-ons
+- Images
+- Tax
+- Availability
+- Preparation Time
 
 ---
 
 # Notifications
 
-Customer receives
+Customer
 
-- Order Accepted
+- Accepted
 - Preparing
 - Ready
 - Completed
 
+Tablet
+
+Popup
+
+```
+Your Order Is Ready
+```
+
 Future
 
-- Push Notifications
+- Push Notification
 - WhatsApp
 - SMS
+
+---
+
+# Loyalty Program
+
+## CK Streak Rewards
+
+### Rule
+
+Spend **₹199 or more** in a single bill for **9 consecutive days**.
+
+On the **10th order**, receive **₹199 OFF**.
+
+No minimum order value is required on the reward order.
+
+---
+
+### Workflow
+
+```
+Day 1
+
+₹199+
+
+↓
+
+Day 2
+
+₹199+
+
+↓
+
+...
+
+↓
+
+Day 9
+
+₹199+
+
+↓
+
+Reward Unlocked
+
+↓
+
+10th Order
+
+₹199 OFF
+```
+
+---
+
+### Rules
+
+A day counts only if
+
+- Customer account is linked
+- Final paid bill ≥ ₹199
+- Receipt claimed (if ordered as guest)
+
+Only **one qualifying day** can be earned per calendar day.
+
+Missing a day resets the streak.
+
+Cancelled or refunded orders do not count.
+
+---
+
+### Reward Rules
+
+- Flat ₹199 discount
+- No minimum order
+- Discount cannot exceed bill amount
+- Valid for configurable period (default 30 days)
+
+Examples
+
+| Order | Discount | Pay |
+|--------|----------|-----|
+| ₹120 | ₹120 | ₹0 |
+| ₹199 | ₹199 | ₹0 |
+| ₹250 | ₹199 | ₹51 |
+| ₹450 | ₹199 | ₹251 |
+
+---
+
+# Birthday Offer
+
+Customer must
+
+- Have CK Account
+- Verified Birthday
+
+Benefits
+
+- Free Coffee
+- Bill Discount equal to customer's age
+
+Example
+
+Age
+
+25
+
+↓
+
+25% Discount
+
+Manager can configure maximum allowed percentage.
+
+---
+
+# Student Discount
+
+Requirements
+
+- CK Account
+- Verified Student ID
+
+Benefit
+
+- 10% Discount
 
 ---
 
@@ -691,12 +968,13 @@ Restaurant Manager
 - Daily Sales
 - Weekly Sales
 - Monthly Sales
-- Top Selling Items
-- Least Selling Items
+- Revenue
+- Taxes
+- Payments
+- Best Sellers
+- Least Sellers
 - Inventory
 - Wastage
-- Payments
-- Taxes
 
 Supervisor
 
@@ -707,33 +985,14 @@ Supervisor
 Platform Admin
 
 - Restaurant Performance
-- Platform Analytics
-- Restaurant Health
-- System Monitoring
+- Platform Health
+- Analytics
 
 ---
 
-# Staff IDs
+# Database
 
-Every staff belongs to one restaurant.
-
-Examples
-
-```
-CTR-CKM001-001
-
-KIT-CKM001-001
-
-SUP-CKM001-001
-
-MGR-CKM001-001
-```
-
----
-
-# Database Structure
-
-## Core
+Core
 
 - Restaurants
 - Users
@@ -741,73 +1000,55 @@ MGR-CKM001-001
 - Staff
 - Customers
 
-## Menu
+Menu
 
 - Categories
-- Menu Items
+- MenuItems
 - Variants
-- Add-ons
+- Addons
 
-## Orders
+Orders
 
 - Orders
-- Order Items
+- OrderItems
 - Payments
-- Order Status History
+- Sessions
+- OrderStatusHistory
 
-## Inventory
+Inventory
 
-- Inventory Live
-- Inventory Stock
-- Stock Transactions
-- Wastage Logs
+- InventoryLive
+- InventoryStock
+- StockTransactions
+- WastageLogs
 
-## Reports
-
-- Sales
-- Taxes
-- Payments
-- Analytics
-
-## Platform
+Platform
 
 - Notifications
-- Audit Logs
+- AuditLogs
 - Settings
+- RewardClaims
+- LoyaltyStreaks
 
 ---
 
 # Technology Stack
 
-## Frontend
+Frontend
 
-Flutter
+- Flutter
+- Flutter Web (Customer Website)
 
-Supports
-
-- Android
-- iOS
-- Windows
-- macOS
-
-Customer Website
-
-- Flutter Web (or React if preferred)
-
----
-
-## Backend
+Backend
 
 - FastAPI
 - PostgreSQL
 - SQLAlchemy
 - Alembic
+- JWT
 - WebSockets
-- JWT Authentication
 
----
-
-## Deployment
+Deployment
 
 - Docker
 - Nginx
@@ -816,53 +1057,54 @@ Customer Website
 
 ---
 
-# Future Features
+# Future Roadmap
 
-## Customer
+Customer
 
-- Loyalty Program
-- Student Discounts
-- Birthday Rewards
-- Online Payments
+- Loyalty Levels
+- Coupons
 - Favorite Restaurants
 - Favorite Orders
 
-## Restaurant
+Restaurant
 
 - Supplier Management
 - Purchase Orders
 - Expense Tracking
-- AI Sales Forecast
+- AI Analytics
 - AI Inventory Suggestions
-- QR Table Ordering
-- Thermal Printer Support
+- Thermal Printer
 - Kitchen Printer
 - Offline Mode
 - Customer Feedback
 
-## Platform
+Platform
 
 - Subscription Plans
 - Billing
-- Franchise Support
 - White Label
+- Franchise Support
 - API Integrations
 - Multi-language
 
 ---
 
-# Final Business Workflow
+# Complete Business Workflow
 
 ```
 Platform Admin
 
 ↓
 
-Creates Restaurant
+Create Restaurant
 
 ↓
 
-Restaurant Manager Configures Restaurant
+Restaurant Created
+
+↓
+
+Manager Configures Restaurant
 
 ↓
 
@@ -870,37 +1112,57 @@ Manager Creates Staff
 
 ↓
 
-Counter / Kitchen / Supervisor Start Working
+Restaurant Starts Operating
 
 ↓
 
-Customers Order Through
+Customers Order Using
 
 • Customer App
 
-OR
-
 • Customer Website
 
-OR
+• Table Tablet
+
+• Self Checkout
 
 • Counter POS
 
 ↓
 
-Kitchen Receives Orders
+Orders Enter Pending State
 
 ↓
 
-Food Prepared
+60 Seconds Countdown
 
 ↓
 
-Customer Receives Notification
+Kitchen Accepts
 
 ↓
 
-Order Completed
+Preparing
+
+↓
+
+Ready
+
+↓
+
+Served / Pickup
+
+↓
+
+Payment
+
+↓
+
+Receipt Generated
+
+↓
+
+Optional Reward Claim
 
 ↓
 
@@ -908,7 +1170,7 @@ Inventory Updated
 
 ↓
 
-Reports Generated
+Reports Updated
 
 ↓
 
@@ -917,6 +1179,6 @@ Restaurant Growth
 
 ---
 
-# CK RMS Goal
+# CK RMS Mission
 
-Build a modern, scalable, cloud-native Restaurant Management System that enables any restaurant to operate digitally through a single universal platform while maintaining complete operational isolation using a unique Restaurant ID.
+To build a modern, scalable, cloud-native Restaurant Management System that unifies customer ordering, staff operations, and platform management while providing a seamless experience across mobile, desktop, tablets, kiosks, and the web.
