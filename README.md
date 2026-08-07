@@ -590,8 +590,7 @@ Receipt
 | Customer Website | ✅ | ✅ | ✅ | ✅ |
 | Table Tablet | Claim Later | Claim Later | Claim Later | ✅ |
 | Self Checkout | Claim Later | Claim Later | Claim Later | ✅ |
-| Counter POS Guest | Claim Later | Claim Later | Claim Later | ❌ |
-| Counter POS Logged In | ✅ | ✅ | ✅ | ✅ |
+| Counter POS Guest | Claim Later | Claim Later | Claim Later | ✅|
 
 ---
 
