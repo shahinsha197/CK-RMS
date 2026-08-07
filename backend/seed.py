@@ -18,6 +18,7 @@ def seed_db():
         roles_data = [
             (RoleName.ADMIN, "System Administrator with full permissions"),
             (RoleName.MANAGER, "Store Manager handling inventory, staff and overrides"),
+            (RoleName.SUPERVISOR, "Shift Supervisor monitoring live operations, inventory and sales"),
             (RoleName.CASHIER, "Counter POS cashier processing orders and payments"),
             (RoleName.KITCHEN, "Kitchen staff operating the Kitchen Display System"),
             (RoleName.CUSTOMER, "Restaurant customer placing QR / online orders")
@@ -35,10 +36,11 @@ def seed_db():
 
         # 2. Seed Default Staff & Admin Users
         users_seed = [
-            ("admin@chayakada.com", "admin", "System Admin", "admin123", RoleName.ADMIN, "EMP-0001"),
-            ("manager@chayakada.com", "manager", "Store Manager", "manager123", RoleName.MANAGER, "EMP-0002"),
-            ("cashier@chayakada.com", "cashier", "Counter Cashier", "cashier123", RoleName.CASHIER, "EMP-0003"),
-            ("kitchen@chayakada.com", "kitchen", "Head Chef", "kitchen123", RoleName.KITCHEN, "EMP-0004"),
+            ("admin@chayakada.com", "admin", "System Admin", "admin123", RoleName.ADMIN, "ADM-CKM001-001"),
+            ("manager@chayakada.com", "manager", "Store Manager", "manager123", RoleName.MANAGER, "MGR-CKM001-001"),
+            ("supervisor@chayakada.com", "supervisor", "Store Supervisor", "supervisor123", RoleName.SUPERVISOR, "SUP-CKM001-001"),
+            ("cashier@chayakada.com", "cashier", "Counter Cashier", "cashier123", RoleName.CASHIER, "CTR-CKM001-001"),
+            ("kitchen@chayakada.com", "kitchen", "Head Chef", "kitchen123", RoleName.KITCHEN, "KIT-CKM001-001"),
             ("customer@chayakada.com", "customer", "Rahul Nair", "customer123", RoleName.CUSTOMER, None),
         ]
 

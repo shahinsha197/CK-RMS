@@ -9,28 +9,53 @@ from app.schemas.schemas import UserOut, UserRegister, UserProfileUpdate, OTPReq
 
 router = APIRouter(prefix="/users", tags=["Users & Staff"])
 
+def build_user_out(u: User) -> UserOut:
+    role_name = u.role.name.value if hasattr(u.role.name, 'value') else str(u.role.name)
+    phone = u.staff_profile.phone if u.staff_profile else (u.customer_profile.phone if u.customer_profile else None)
+    emp_code = u.staff_profile.employee_code if u.staff_profile else None
+    
+    dob = None
+    dob_ver = False
+    sid = None
+    sid_ver = False
+    streak = 0
+    reward_avail = False
+    pts = 0
+
+    if u.customer_profile:
+        dob = u.customer_profile.date_of_birth
+        dob_ver = u.customer_profile.is_dob_verified
+        sid = u.customer_profile.student_id_number
+        sid_ver = u.customer_profile.is_student_verified
+        streak = u.customer_profile.current_streak_days
+        reward_avail = u.customer_profile.streak_reward_available
+        pts = u.customer_profile.loyalty_points
+
+    return UserOut(
+        id=u.id,
+        email=u.email,
+        username=u.username,
+        full_name=u.full_name,
+        role_name=role_name,
+        is_active=u.is_active,
+        phone=phone,
+        employee_code=emp_code,
+        date_of_birth=dob,
+        is_dob_verified=dob_ver,
+        student_id_number=sid,
+        is_student_verified=sid_ver,
+        current_streak_days=streak,
+        streak_reward_available=reward_avail,
+        loyalty_points=pts
+    )
+
 @router.get("", response_model=List[UserOut])
 def list_users(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles([RoleName.ADMIN, RoleName.MANAGER]))
 ):
     users = db.query(User).all()
-    res = []
-    for u in users:
-        role_name = u.role.name.value if hasattr(u.role.name, 'value') else u.role.name
-        phone = u.staff_profile.phone if u.staff_profile else (u.customer_profile.phone if u.customer_profile else None)
-        emp_code = u.staff_profile.employee_code if u.staff_profile else None
-        res.append(UserOut(
-            id=u.id,
-            email=u.email,
-            username=u.username,
-            full_name=u.full_name,
-            role_name=role_name,
-            is_active=u.is_active,
-            phone=phone,
-            employee_code=emp_code
-        ))
-    return res
+    return [build_user_out(u) for u in users]
 
 @router.post("/staff", response_model=UserOut)
 def create_staff_user(
@@ -58,21 +83,22 @@ def create_staff_user(
     db.commit()
     db.refresh(new_user)
 
-    emp_code = f"CK-EMP-{new_user.id:04d}"
+    role_str = role.name.value if hasattr(role.name, 'value') else str(role.name)
+    prefix_map = {
+        "admin": "ADM",
+        "manager": "MGR",
+        "supervisor": "SUP",
+        "cashier": "CTR",
+        "kitchen": "KIT"
+    }
+    prefix = prefix_map.get(role_str.lower(), "EMP")
+    emp_code = f"{prefix}-CKM001-{new_user.id:03d}"
+
     staff = StaffProfile(user_id=new_user.id, employee_code=emp_code, phone=user_in.phone)
     db.add(staff)
     db.commit()
 
-    return UserOut(
-        id=new_user.id,
-        email=new_user.email,
-        username=new_user.username,
-        full_name=new_user.full_name,
-        role_name=role.name.value,
-        is_active=new_user.is_active,
-        phone=user_in.phone,
-        employee_code=emp_code
-    )
+    return build_user_out(new_user)
 
 @router.put("/{user_id}/credentials", response_model=UserOut)
 def update_staff_credentials(
@@ -388,20 +414,27 @@ def update_my_profile(
         if target in OTP_STORE:
             del OTP_STORE[target]
 
+    # 4. Date of Birth update
+    if profile_in.date_of_birth is not None and profile_in.date_of_birth.strip():
+        if not current_user.customer_profile:
+            cust_profile = CustomerProfile(user_id=current_user.id)
+            db.add(cust_profile)
+            db.commit()
+            db.refresh(current_user)
+        current_user.customer_profile.date_of_birth = profile_in.date_of_birth.strip()
+        current_user.customer_profile.is_dob_verified = True
+
+    # 5. Student ID update
+    if profile_in.student_id_number is not None and profile_in.student_id_number.strip():
+        if not current_user.customer_profile:
+            cust_profile = CustomerProfile(user_id=current_user.id)
+            db.add(cust_profile)
+            db.commit()
+            db.refresh(current_user)
+        current_user.customer_profile.student_id_number = profile_in.student_id_number.strip()
+        current_user.customer_profile.is_student_verified = True
+
     db.commit()
     db.refresh(current_user)
 
-    role_name = current_user.role.name.value if hasattr(current_user.role.name, 'value') else str(current_user.role.name)
-    phone = current_user.staff_profile.phone if current_user.staff_profile else (current_user.customer_profile.phone if current_user.customer_profile else None)
-    emp_code = current_user.staff_profile.employee_code if current_user.staff_profile else None
-
-    return UserOut(
-        id=current_user.id,
-        email=current_user.email,
-        username=current_user.username,
-        full_name=current_user.full_name,
-        role_name=role_name,
-        is_active=current_user.is_active,
-        phone=phone,
-        employee_code=emp_code
-    )
+    return build_user_out(current_user)

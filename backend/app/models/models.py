@@ -10,6 +10,7 @@ from app.core.db import Base
 class RoleName(str, enum.Enum):
     ADMIN = "admin"
     MANAGER = "manager"
+    SUPERVISOR = "supervisor"
     CASHIER = "cashier"
     KITCHEN = "kitchen"
     CUSTOMER = "customer"
@@ -19,6 +20,7 @@ class OrderType(str, enum.Enum):
     TAKEAWAY = "takeaway"
 
 class OrderStatus(str, enum.Enum):
+    PENDING = "pending"
     RECEIVED = "received"
     ACCEPTED = "accepted"
     PREPARING = "preparing"
@@ -73,6 +75,13 @@ class CustomerProfile(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
     phone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     loyalty_points: Mapped[int] = mapped_column(Integer, default=0)
+    date_of_birth: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    is_dob_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    student_id_number: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    is_student_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    current_streak_days: Mapped[int] = mapped_column(Integer, default=0)
+    last_qualifying_date: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    streak_reward_available: Mapped[bool] = mapped_column(Boolean, default=False)
 
     user: Mapped["User"] = relationship("User", back_populates="customer_profile")
     orders: Mapped[List["Order"]] = relationship("Order", back_populates="customer")
@@ -194,7 +203,7 @@ class Order(Base):
     cashier_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
     order_type: Mapped[OrderType] = mapped_column(SQLEnum(OrderType))
     table_number: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
-    status: Mapped[OrderStatus] = mapped_column(SQLEnum(OrderStatus), default=OrderStatus.RECEIVED, index=True)
+    status: Mapped[OrderStatus] = mapped_column(SQLEnum(OrderStatus), default=OrderStatus.PENDING, index=True)
     
     total_amount: Mapped[float] = mapped_column(Float, default=0.0)
     discount_amount: Mapped[float] = mapped_column(Float, default=0.0)
@@ -206,6 +215,12 @@ class Order(Base):
     customer_name: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     customer_phone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    
+    pending_expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    claim_code: Mapped[Optional[str]] = mapped_column(String(20), unique=True, index=True, nullable=True)
+    is_claimed: Mapped[bool] = mapped_column(Boolean, default=False)
+    claim_expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
@@ -289,6 +304,7 @@ class ShopSettings(Base):
     cgst_percentage: Mapped[float] = mapped_column(Float, default=2.5)
     sgst_percentage: Mapped[float] = mapped_column(Float, default=2.5)
     tax_percentage: Mapped[float] = mapped_column(Float, default=5.0)
+    max_birthday_discount_percentage: Mapped[float] = mapped_column(Float, default=50.0)
     footer_text: Mapped[Optional[str]] = mapped_column(String(255), default="Thank you for visiting! Nandi / Visit Again")
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
@@ -303,3 +319,15 @@ class Coupon(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     expiry_date: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+class RewardClaim(Base):
+    __tablename__ = "reward_claims"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customer_profiles.id"))
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"))
+    claim_code: Mapped[str] = mapped_column(String(50))
+    claimed_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    points_awarded: Mapped[int] = mapped_column(Integer, default=0)
+    streak_day_added: Mapped[bool] = mapped_column(Boolean, default=False)
+

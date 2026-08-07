@@ -42,6 +42,13 @@ class UserOut(BaseModel):
     is_active: bool
     phone: Optional[str] = None
     employee_code: Optional[str] = None
+    date_of_birth: Optional[str] = None
+    is_dob_verified: bool = False
+    student_id_number: Optional[str] = None
+    is_student_verified: bool = False
+    current_streak_days: int = 0
+    streak_reward_available: bool = False
+    loyalty_points: int = 0
 
     class Config:
         from_attributes = True
@@ -50,6 +57,8 @@ class UserProfileUpdate(BaseModel):
     full_name: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
+    date_of_birth: Optional[str] = None
+    student_id_number: Optional[str] = None
     email_otp: Optional[str] = None
     phone_otp: Optional[str] = None
 
@@ -282,6 +291,10 @@ class OrderOut(BaseModel):
     customer_name: Optional[str] = None
     customer_phone: Optional[str] = None
     notes: Optional[str] = None
+    pending_expires_at: Optional[datetime] = None
+    claim_code: Optional[str] = None
+    is_claimed: bool = False
+    claim_expires_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
     items: List[OrderItemOut] = []
@@ -289,6 +302,17 @@ class OrderOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+class ReceiptClaimRequest(BaseModel):
+    claim_code: str
+
+class ReceiptClaimOut(BaseModel):
+    status: str
+    message: str
+    order_number: str
+    points_awarded: int
+    current_streak_days: int
+    streak_reward_available: bool
 
 # --- REPORTS SCHEMAS ---
 class ReportDashboardOut(BaseModel):
@@ -317,6 +341,7 @@ class ShopSettingsUpdate(BaseModel):
     cgst_percentage: Optional[float] = None
     sgst_percentage: Optional[float] = None
     tax_percentage: Optional[float] = None
+    max_birthday_discount_percentage: Optional[float] = None
     footer_text: Optional[str] = None
 
 class ShopSettingsOut(BaseModel):
@@ -329,6 +354,7 @@ class ShopSettingsOut(BaseModel):
     cgst_percentage: float = 2.5
     sgst_percentage: float = 2.5
     tax_percentage: float = 5.0
+    max_birthday_discount_percentage: float = 50.0
     footer_text: Optional[str] = None
     updated_at: datetime
 

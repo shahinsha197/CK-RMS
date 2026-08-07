@@ -488,6 +488,22 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, ord
               <span>₹{order.final_amount.toFixed(2)}</span>
             </div>
 
+            {/* Receipt Claim Code Section */}
+            {order.claim_code && (
+              <>
+                <div className="border-b border-dashed border-black my-2"></div>
+                <div className="text-center space-y-0.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-black">RECEIPT CLAIM CODE</div>
+                  <div className="text-sm font-black tracking-widest text-black border border-black p-1 inline-block rounded">
+                    {order.claim_code}
+                  </div>
+                  <div className="text-[9px] font-medium text-black">
+                    Claim within 24h in CK App for Loyalty Points & Streaks!
+                  </div>
+                </div>
+              </>
+            )}
+
             <div className="border-b border-dashed border-black my-2"></div>
 
             {/* Footer Notice */}

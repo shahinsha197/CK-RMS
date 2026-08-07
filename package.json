@@ -1,6 +1,10 @@
 {
   "name": "ck-rms",
   "version": "1.0.0",
-  "description": "Chaya Kada Restaurant Management System - Local development launcher only"
+  "description": "Chaya Kada Restaurant Management System - Local development launcher only",
+  "scripts": {
+    "start": "powershell -ExecutionPolicy Bypass -File ./start.ps1",
+    "dev": "powershell -ExecutionPolicy Bypass -File ./start.ps1"
+  }
 }
 

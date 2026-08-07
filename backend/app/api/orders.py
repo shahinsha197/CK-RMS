@@ -1,6 +1,7 @@
 import uuid
+import secrets
 from typing import List, Optional
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from app.core.db import get_db
@@ -9,11 +10,12 @@ from app.core.security import verify_password
 from app.models.models import (
     Order, OrderItem, OrderItemAddon, MenuItem, MenuItemVariant, MenuItemAddon,
     Payment, PaymentMethod, PaymentStatus, OrderStatus, OrderType, InventoryType,
-    InventoryLive, InventoryStock, User, CustomerProfile, RoleName, ShopSettings
+    InventoryLive, InventoryStock, User, CustomerProfile, RoleName, ShopSettings, RewardClaim
 )
 from app.core.config import settings
 from app.schemas.schemas import (
-    OrderCreate, OrderOut, OrderStatusUpdate, ManagerOverrideRequest, PineLabsPaymentInit
+    OrderCreate, OrderOut, OrderStatusUpdate, ManagerOverrideRequest, PineLabsPaymentInit,
+    ReceiptClaimRequest, ReceiptClaimOut
 )
 from app.api.websockets import manager
 
@@ -73,8 +75,11 @@ def calculate_order_totals(order_in: OrderCreate, db: Session):
     discount = order_in.discount_amount
     if order_in.coupon_code:
         code_upper = order_in.coupon_code.upper()
-        if code_upper == "CHAYA10":
+        if code_upper in ["CHAYA10", "STUDENT10"]:
             discount = total_amount * 0.10
+        elif code_upper in ["STREAK199", "REWARD199"]:
+            discount = min(199.0, total_amount)
+
     # Fetch dynamic CGST & SGST rates from shop settings
     shop_settings = db.query(ShopSettings).first()
     cgst_pct = shop_settings.cgst_percentage if shop_settings else 2.5
@@ -117,6 +122,16 @@ async def create_order(
         if not c_phone:
             c_phone = cust_profile.phone
 
+        # Reset streak reward flag if used
+        if order_in.coupon_code and order_in.coupon_code.upper() in ["STREAK199", "REWARD199"]:
+            cust_profile.streak_reward_available = False
+            db.commit()
+
+    now = datetime.now(timezone.utc)
+    pending_exp = now + timedelta(seconds=60)
+    claim_code = secrets.token_hex(4).upper()
+    claim_exp = now + timedelta(hours=24)
+
     new_order = Order(
         order_number=order_num,
         customer_id=customer_id,
@@ -124,14 +139,17 @@ async def create_order(
         table_number=order_in.table_number,
         customer_name=c_name,
         customer_phone=c_phone,
-        status=OrderStatus.RECEIVED,
+        status=OrderStatus.PENDING,
         total_amount=total_amt,
         discount_amount=discount,
         coupon_code=order_in.coupon_code,
         tax_amount=tax,
         final_amount=final_amt,
         payment_status=PaymentStatus.PENDING,
-        notes=order_in.notes
+        notes=order_in.notes,
+        pending_expires_at=pending_exp,
+        claim_code=claim_code,
+        claim_expires_at=claim_exp
     )
     db.add(new_order)
     db.commit()
@@ -174,6 +192,8 @@ async def create_order(
         "table_number": new_order.table_number,
         "status": new_order.status.value,
         "final_amount": new_order.final_amount,
+        "pending_expires_at": new_order.pending_expires_at.isoformat() if new_order.pending_expires_at else None,
+        "claim_code": new_order.claim_code,
         "created_at": new_order.created_at.isoformat()
     }
     await manager.broadcast(order_dict, channel="kds")
@@ -263,6 +283,36 @@ def get_order_by_number(order_number: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Order not found")
     return order
 
+def process_customer_streak_and_loyalty(order: Order, db: Session):
+    if not order.customer_id:
+        return
+    cust_profile = db.query(CustomerProfile).filter(CustomerProfile.id == order.customer_id).first()
+    if not cust_profile:
+        return
+
+    # Award points: 1 point per 10 currency units spent
+    earned_pts = int(order.final_amount // 10)
+    cust_profile.loyalty_points += earned_pts
+
+    # Streak Qualification: >= ₹199 spent in single paid bill
+    if order.final_amount >= 199.0:
+        now_dt = datetime.now(timezone.utc)
+        today_str = now_dt.strftime("%Y-%m-%d")
+        if cust_profile.last_qualifying_date != today_str:
+            yesterday_str = (now_dt - timedelta(days=1)).strftime("%Y-%m-%d")
+            
+            if cust_profile.last_qualifying_date == yesterday_str:
+                cust_profile.current_streak_days += 1
+            else:
+                cust_profile.current_streak_days = 1
+            
+            cust_profile.last_qualifying_date = today_str
+
+            if cust_profile.current_streak_days >= 9:
+                cust_profile.streak_reward_available = True
+
+    db.commit()
+
 @router.put("/{order_id}/status", response_model=OrderOut)
 async def update_order_status(
     order_id: int,
@@ -272,6 +322,20 @@ async def update_order_status(
     order = db.query(Order).filter(Order.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
+
+    # Enforce 60-Second Rule
+    now = datetime.now(timezone.utc)
+    if order.status == OrderStatus.PENDING and status_update.status in [OrderStatus.ACCEPTED, OrderStatus.PREPARING]:
+        if order.pending_expires_at:
+            # Handle naive/aware datetime comparison cleanly
+            pending_exp = order.pending_expires_at if order.pending_expires_at.tzinfo else order.pending_expires_at.replace(tzinfo=timezone.utc)
+            if now < pending_exp:
+                secs_left = int((pending_exp - now).total_seconds())
+                if secs_left > 0:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Order is in 60-second pending countdown. {secs_left} seconds remaining before Kitchen can accept."
+                    )
 
     old_status = order.status
     order.status = status_update.status
@@ -285,6 +349,8 @@ async def update_order_status(
                     menu_item.stock_inventory.current_stock -= item.quantity
                     menu_item.stock_inventory.sold_quantity += item.quantity
 
+        process_customer_streak_and_loyalty(order, db)
+
     db.commit()
     db.refresh(order)
 
@@ -296,6 +362,33 @@ async def update_order_status(
         "updated_at": order.updated_at.isoformat()
     }
     await manager.broadcast(update_event, channel="all")
+
+    return order
+
+@router.put("/{order_id}/cancel", response_model=OrderOut)
+async def cancel_order(
+    order_id: int,
+    db: Session = Depends(get_db)
+):
+    order = db.query(Order).filter(Order.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    if order.status not in [OrderStatus.PENDING, OrderStatus.RECEIVED]:
+        raise HTTPException(status_code=400, detail="Order cannot be cancelled once accepted or preparing by kitchen")
+
+    order.status = OrderStatus.CANCELLED
+    order.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(order)
+
+    await manager.broadcast({
+        "type": "ORDER_STATUS_CHANGED",
+        "order_id": order.id,
+        "order_number": order.order_number,
+        "status": order.status.value,
+        "updated_at": order.updated_at.isoformat()
+    }, channel="all")
 
     return order
 
@@ -321,12 +414,76 @@ async def process_payment(
     db.commit()
     db.refresh(order)
 
+    process_customer_streak_and_loyalty(order, db)
+
     await manager.broadcast({
         "type": "PAYMENT_RECEIVED",
         "order_id": order.id,
         "order_number": order.order_number,
         "amount": order.final_amount
     })
+
+    return order
+
+@router.post("/claim-receipt", response_model=ReceiptClaimOut)
+def claim_receipt(
+    claim_in: ReceiptClaimRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    code_clean = claim_in.claim_code.strip().upper()
+    order = db.query(Order).filter(Order.claim_code == code_clean).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Invalid receipt claim code")
+
+    if order.is_claimed:
+        raise HTTPException(status_code=400, detail="This receipt has already been claimed")
+
+    now = datetime.now(timezone.utc)
+    if order.claim_expires_at:
+        claim_exp = order.claim_expires_at if order.claim_expires_at.tzinfo else order.claim_expires_at.replace(tzinfo=timezone.utc)
+        if now > claim_exp:
+            raise HTTPException(status_code=400, detail="Receipt claim code expired (valid for 24 hours only)")
+
+    if order.payment_status != PaymentStatus.PAID:
+        raise HTTPException(status_code=400, detail="Receipt can only be claimed for fully paid orders")
+
+    cust_profile = db.query(CustomerProfile).filter(CustomerProfile.user_id == current_user.id).first()
+    if not cust_profile:
+        cust_profile = CustomerProfile(user_id=current_user.id)
+        db.add(cust_profile)
+        db.commit()
+        db.refresh(cust_profile)
+
+    order.customer_id = cust_profile.id
+    order.is_claimed = True
+
+    pts_before = cust_profile.loyalty_points
+    streak_before = cust_profile.current_streak_days
+
+    process_customer_streak_and_loyalty(order, db)
+
+    pts_awarded = cust_profile.loyalty_points - pts_before
+    streak_added = cust_profile.current_streak_days > streak_before
+
+    reward_claim = RewardClaim(
+        customer_id=cust_profile.id,
+        order_id=order.id,
+        claim_code=code_clean,
+        points_awarded=pts_awarded,
+        streak_day_added=streak_added
+    )
+    db.add(reward_claim)
+    db.commit()
+
+    return ReceiptClaimOut(
+        status="success",
+        message=f"Receipt claimed successfully! +{pts_awarded} Loyalty Points earned.",
+        order_number=order.order_number,
+        points_awarded=pts_awarded,
+        current_streak_days=cust_profile.current_streak_days,
+        streak_reward_available=cust_profile.streak_reward_available
+    )
 
     return order
 

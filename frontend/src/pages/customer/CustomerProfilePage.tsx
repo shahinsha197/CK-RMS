@@ -11,6 +11,30 @@ export const CustomerProfilePage: React.FC = () => {
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '');
+  const [dateOfBirth, setDateOfBirth] = useState(user?.date_of_birth || '');
+  const [studentIdNumber, setStudentIdNumber] = useState(user?.student_id_number || '');
+  const [claimCode, setClaimCode] = useState('');
+  const [claiming, setClaiming] = useState(false);
+
+  const handleClaimReceipt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!claimCode.trim()) return;
+    setErrorMsg('');
+    setSuccessMsg('');
+    try {
+      setClaiming(true);
+      const res = await api.post('/orders/claim-receipt', { claim_code: claimCode.trim() });
+      setSuccessMsg(res.data.message);
+      setClaimCode('');
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.detail || 'Failed to claim receipt');
+    } finally {
+      setClaiming(false);
+    }
+  };
 
   // OTP Verification States
   const [emailOtpSent, setEmailOtpSent] = useState(false);
@@ -128,6 +152,8 @@ export const CustomerProfilePage: React.FC = () => {
         full_name: fullName.trim(),
         email: emailChanged ? email.trim() : undefined,
         phone: phoneChanged ? phone.trim() : undefined,
+        date_of_birth: dateOfBirth.trim() || undefined,
+        student_id_number: studentIdNumber.trim() || undefined,
         email_otp: emailChanged ? emailOtpCode : undefined,
         phone_otp: phoneChanged ? phoneOtpCode : undefined,
       });
@@ -173,6 +199,64 @@ export const CustomerProfilePage: React.FC = () => {
           {successMsg}
         </div>
       )}
+
+      {/* CK Streak Rewards Card */}
+      <div className="glass-panel p-5 bg-gradient-to-tr from-amber-500/10 via-brand-500/5 to-purple-500/10 border-amber-300 dark:border-amber-700/50 space-y-3">
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">🔥</span>
+            <div>
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">CK Streak Rewards</h2>
+              <p className="text-[11px] text-slate-500">Spend ₹199+ for 9 consecutive days to unlock ₹199 OFF on your 10th order!</p>
+            </div>
+          </div>
+          <span className="px-3 py-1 bg-amber-500 text-white font-black text-xs rounded-full shadow-sm">
+            Day {user?.current_streak_days || 0} of 9
+          </span>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3 overflow-hidden p-0.5 border border-slate-300 dark:border-slate-700">
+          <div
+            className="bg-gradient-to-r from-amber-500 to-brand-500 h-full rounded-full transition-all duration-500"
+            style={{ width: `${Math.min(100, ((user?.current_streak_days || 0) / 9) * 100)}%` }}
+          />
+        </div>
+
+        {user?.streak_reward_available && (
+          <div className="p-3 bg-emerald-500 text-white rounded-xl text-xs font-black text-center shadow-md animate-bounce">
+            🎉 REWARD UNLOCKED: ₹199 OFF on your next order! Use code <span className="underline">STREAK199</span> at checkout.
+          </div>
+        )}
+      </div>
+
+      {/* Claim Guest Receipt Card */}
+      <form onSubmit={handleClaimReceipt} className="glass-panel p-5 space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="text-xl">🧾</span>
+          <div>
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Claim Receipt Code</h3>
+            <p className="text-[11px] text-slate-500">Ordered as guest? Enter the 8-character Claim Code from your bill to get points & streak progress!</p>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={claimCode}
+            onChange={(e) => setClaimCode(e.target.value)}
+            placeholder="e.g. CK8A3F12"
+            maxLength={10}
+            className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono font-black text-sm uppercase tracking-widest focus:ring-2 focus:ring-brand-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={claiming}
+            className="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs rounded-xl shadow-md transition-all disabled:opacity-50"
+          >
+            {claiming ? 'Claiming...' : 'Claim Points'}
+          </button>
+        </div>
+      </form>
 
       <form onSubmit={handleSaveProfile} className="glass-panel p-6 space-y-5">
         
@@ -321,6 +405,39 @@ export const CustomerProfilePage: React.FC = () => {
               <ShieldCheck className="w-4 h-4" /> Mobile Number Verified with OTP
             </div>
           )}
+        </div>
+
+        {/* Date of Birth for Birthday Offer */}
+        <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-4">
+          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+            Date of Birth (Birthday Offer Eligibility) 🎂
+          </label>
+          <input
+            type="date"
+            value={dateOfBirth}
+            onChange={(e) => setDateOfBirth(e.target.value)}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"
+          />
+          <p className="text-[10px] text-slate-400">
+            Provides bill discount equal to your age on your birthday!
+          </p>
+        </div>
+
+        {/* Student ID for Student Discount */}
+        <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-4">
+          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+            Student ID Number (10% Student Discount) 🎓
+          </label>
+          <input
+            type="text"
+            value={studentIdNumber}
+            onChange={(e) => setStudentIdNumber(e.target.value)}
+            placeholder="e.g. STU-2026-9812"
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"
+          />
+          <p className="text-[10px] text-slate-400">
+            Enter valid college/school ID to unlock 10% student discount (code: STUDENT10).
+          </p>
         </div>
 
         {/* Submit */}

@@ -153,6 +153,21 @@ export const ShopSettingsPage: React.FC = () => {
             />
           </div>
 
+          <div>
+            <label className="block text-xs font-extrabold uppercase text-slate-500 mb-1">
+              Max Birthday Discount % (Cap) 🎂
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              value={settings.max_birthday_discount_percentage ?? 50}
+              onChange={(e) => setSettings({ ...settings, max_birthday_discount_percentage: parseFloat(e.target.value) || 0 })}
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"
+            />
+          </div>
+
           <div className="sm:col-span-2">
             <label className="block text-xs font-extrabold uppercase text-slate-500 mb-1">
               Shop Address

@@ -42,7 +42,36 @@ export const OrderTrackingPage: React.FC = () => {
     }
   };
 
+  const [nowTime, setNowTime] = useState(Date.now());
+  const [cancelling, setCancelling] = useState(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowTime(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const getPendingSecondsLeft = (pendingExpiresAt?: string) => {
+    if (!pendingExpiresAt) return 0;
+    const diff = Math.floor((new Date(pendingExpiresAt).getTime() - nowTime) / 1000);
+    return diff > 0 ? diff : 0;
+  };
+
+  const handleCancelOrder = async () => {
+    if (!order) return;
+    if (!confirm("Are you sure you want to cancel this order?")) return;
+    try {
+      setCancelling(true);
+      await api.put(`/orders/${order.id}/cancel`);
+      fetchOrder();
+    } catch (e: any) {
+      alert(e.response?.data?.detail || "Failed to cancel order");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   const statusSteps: { key: OrderStatus; label: string; icon: string }[] = [
+    { key: 'pending', label: 'Pending', icon: '⏳' },
     { key: 'received', label: 'Received', icon: '📝' },
     { key: 'accepted', label: 'Accepted', icon: '👍' },
     { key: 'preparing', label: 'Preparing', icon: '🍳' },
@@ -107,13 +136,37 @@ export const OrderTrackingPage: React.FC = () => {
             Order Status: {order.status.replace('_', ' ')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
+            {order.status === 'pending' && 'Order placed! You can modify or cancel your order during the 60-second grace period.'}
             {order.status === 'received' && 'Your order has reached Chaya Kada kitchen!'}
             {order.status === 'accepted' && 'Kitchen accepted your order!'}
             {order.status === 'preparing' && 'Chef is currently preparing your fresh items!'}
             {order.status === 'ready' && (order.order_type === 'dine_in' ? `Ready! Serving now to Table #${order.table_number}` : 'Ready for counter pickup!')}
             {order.status === 'completed' && 'Order complete. Enjoy your meal!'}
+            {order.status === 'cancelled' && 'This order has been cancelled.'}
           </p>
         </div>
+
+        {order.status === 'pending' && (() => {
+          const secsLeft = getPendingSecondsLeft(order.pending_expires_at);
+          return (
+            <div className="p-3 bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 rounded-2xl space-y-2">
+              <div className="text-xs font-extrabold text-purple-700 dark:text-purple-300 flex items-center justify-center gap-1.5">
+                <Clock className="w-4 h-4 animate-spin text-purple-600" />
+                <span>60-Second Grace Period: 00:{secsLeft.toString().padStart(2, '0')} Remaining</span>
+              </div>
+              <p className="text-[11px] text-purple-600 dark:text-purple-400">
+                Kitchen will receive your order as soon as the countdown completes.
+              </p>
+              <button
+                disabled={cancelling}
+                onClick={handleCancelOrder}
+                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-extrabold text-xs rounded-xl shadow-md transition-all"
+              >
+                {cancelling ? 'Cancelling...' : 'Cancel Order'}
+              </button>
+            </div>
+          );
+        })()}
 
         {/* Progress Tracker Bar */}
         <div className="pt-4 px-2">

@@ -1,8 +1,8 @@
-export type RoleName = 'admin' | 'manager' | 'cashier' | 'kitchen' | 'customer';
+export type RoleName = 'admin' | 'manager' | 'supervisor' | 'cashier' | 'kitchen' | 'customer';
 
 export type OrderType = 'dine_in' | 'takeaway';
 
-export type OrderStatus = 'received' | 'accepted' | 'preparing' | 'ready' | 'completed' | 'cancelled';
+export type OrderStatus = 'pending' | 'received' | 'accepted' | 'preparing' | 'ready' | 'completed' | 'cancelled';
 
 export type InventoryType = 'live' | 'stock';
 
@@ -19,6 +19,13 @@ export interface User {
   is_active: boolean;
   phone?: string;
   employee_code?: string;
+  date_of_birth?: string;
+  is_dob_verified?: boolean;
+  student_id_number?: string;
+  is_student_verified?: boolean;
+  current_streak_days?: number;
+  streak_reward_available?: boolean;
+  loyalty_points?: number;
 }
 
 export interface Variant {
@@ -126,6 +133,10 @@ export interface Order {
   customer_name?: string;
   customer_phone?: string;
   notes?: string;
+  pending_expires_at?: string;
+  claim_code?: string;
+  is_claimed?: boolean;
+  claim_expires_at?: string;
   created_at: string;
   updated_at: string;
   items: OrderItem[];
@@ -167,6 +178,7 @@ export interface ShopSettings {
   cgst_percentage: number;
   sgst_percentage: number;
   tax_percentage: number;
+  max_birthday_discount_percentage?: number;
   footer_text?: string;
   updated_at: string;
 }

@@ -5,10 +5,10 @@ Write-Host "===================================================" -ForegroundColo
 $Root = $PSScriptRoot
 
 Write-Host "[1/2] Launching Backend FastAPI Server (Port 8000)..." -ForegroundColor Yellow
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$Root\backend'; .\venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass", "-NoExit", "-Command", "Set-Location '$Root\backend'; & '.\venv\Scripts\python.exe' -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
 Write-Host "[2/2] Launching Frontend Vite App (Port 5173)..." -ForegroundColor Yellow
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$Root\frontend'; npm run dev"
+Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass", "-NoExit", "-Command", "Set-Location '$Root\frontend'; npm run dev"
 Write-Host ""
 Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host " System Started Successfully!" -ForegroundColor Green

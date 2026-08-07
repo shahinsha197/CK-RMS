@@ -69,11 +69,25 @@ export const KdsPage: React.FC = () => {
     }
   };
 
-  const columns: { status: OrderStatus; label: string; bg: string; border: string }[] = [
-    { status: 'received', label: 'New Orders', bg: 'bg-red-500/10 text-red-600', border: 'border-red-500' },
-    { status: 'accepted', label: 'Accepted', bg: 'bg-amber-500/10 text-amber-600', border: 'border-amber-500' },
-    { status: 'preparing', label: 'Preparing', bg: 'bg-blue-500/10 text-blue-600', border: 'border-blue-500' },
-    { status: 'ready', label: 'Ready', bg: 'bg-emerald-500/10 text-emerald-600', border: 'border-emerald-500' },
+  // Countdown tick state to re-render every second for live pending timers
+  const [nowTime, setNowTime] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowTime(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const getPendingSecondsLeft = (pendingExpiresAt?: string) => {
+    if (!pendingExpiresAt) return 0;
+    const diff = Math.floor((new Date(pendingExpiresAt).getTime() - nowTime) / 1000);
+    return diff > 0 ? diff : 0;
+  };
+
+  const columns: { status: OrderStatus[]; label: string; bg: string; border: string }[] = [
+    { status: ['pending', 'received'], label: 'Pending / New Orders', bg: 'bg-purple-500/10 text-purple-600', border: 'border-purple-500' },
+    { status: ['accepted'], label: 'Accepted', bg: 'bg-amber-500/10 text-amber-600', border: 'border-amber-500' },
+    { status: ['preparing'], label: 'Preparing', bg: 'bg-blue-500/10 text-blue-600', border: 'border-blue-500' },
+    { status: ['ready'], label: 'Ready', bg: 'bg-emerald-500/10 text-emerald-600', border: 'border-emerald-500' },
   ];
 
   const formatElapsed = (createdAt: string) => {
@@ -117,10 +131,10 @@ export const KdsPage: React.FC = () => {
       {/* Kanban Grid Columns */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {columns.map((col) => {
-          const colOrders = orders.filter((o) => o.status === col.status);
+          const colOrders = orders.filter((o) => col.status.includes(o.status));
 
           return (
-            <div key={col.status} className="glass-panel p-4 flex flex-col space-y-4 min-h-[500px]">
+            <div key={col.label} className="glass-panel p-4 flex flex-col space-y-4 min-h-[500px]">
               
               {/* Column Header */}
               <div className={`p-3 rounded-xl border font-extrabold text-sm flex justify-between items-center ${col.bg} ${col.border}`}>
@@ -189,6 +203,25 @@ export const KdsPage: React.FC = () => {
 
                         {/* Status Change Buttons */}
                         <div className="pt-2 border-t border-slate-100 dark:border-slate-700">
+                          {order.status === 'pending' && (() => {
+                            const secsLeft = getPendingSecondsLeft(order.pending_expires_at);
+                            return (
+                              <div className="space-y-1.5">
+                                <div className="text-[11px] font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 p-2 rounded-xl text-center border border-purple-200 dark:border-purple-800 flex items-center justify-center gap-1">
+                                  <Clock className="w-3.5 h-3.5 animate-pulse" />
+                                  <span>{secsLeft > 0 ? `00:${secsLeft.toString().padStart(2, '0')} Countdown` : 'Ready For Acceptance'}</span>
+                                </div>
+                                <button
+                                  disabled={secsLeft > 0}
+                                  onClick={() => handleUpdateStatus(order.id, 'accepted')}
+                                  className="w-full py-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow-md transition-all"
+                                >
+                                  {secsLeft > 0 ? `Accept (Disabled)` : 'Accept Order'}
+                                </button>
+                              </div>
+                            );
+                          })()}
+
                           {order.status === 'received' && (
                             <button
                               onClick={() => handleUpdateStatus(order.id, 'accepted')}

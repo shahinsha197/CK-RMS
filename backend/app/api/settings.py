@@ -60,6 +60,9 @@ def update_settings(
         settings.cgst_percentage = settings_in.tax_percentage / 2
         settings.sgst_percentage = settings_in.tax_percentage / 2
 
+    if settings_in.max_birthday_discount_percentage is not None:
+        settings.max_birthday_discount_percentage = settings_in.max_birthday_discount_percentage
+
     if settings_in.footer_text is not None:
         settings.footer_text = settings_in.footer_text
 

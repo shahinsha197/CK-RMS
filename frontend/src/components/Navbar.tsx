@@ -20,14 +20,14 @@ export const Navbar: React.FC = () => {
   const navItems = [
     { label: 'Customer Menu', path: '/menu-qr', icon: QrCode, roles: ['customer'] },
     { label: 'My Profile', path: '/profile', icon: UserIcon, roles: ['customer'] },
-    { label: 'Counter POS', path: '/pos', icon: Calculator, roles: ['admin', 'manager', 'cashier'] },
-    { label: 'Kitchen KDS', path: '/kds', icon: ChefHat, roles: ['admin', 'manager', 'kitchen'] },
-    { label: 'Daily Order List', path: '/admin/orders', icon: Calendar, roles: ['admin', 'manager', 'cashier', 'kitchen'] },
+    { label: 'Counter POS', path: '/pos', icon: Calculator, roles: ['admin', 'manager', 'supervisor', 'cashier'] },
+    { label: 'Kitchen KDS', path: '/kds', icon: ChefHat, roles: ['admin', 'manager', 'supervisor', 'kitchen'] },
+    { label: 'Daily Order List', path: '/admin/orders', icon: Calendar, roles: ['admin', 'manager', 'supervisor', 'cashier', 'kitchen'] },
     { label: 'Menu Items', path: '/admin/menu', icon: UtensilsCrossed, roles: ['admin', 'manager'] },
-    { label: 'Inventory', path: '/admin/inventory', icon: Boxes, roles: ['admin', 'manager'] },
+    { label: 'Inventory', path: '/admin/inventory', icon: Boxes, roles: ['admin', 'manager', 'supervisor'] },
     { label: 'Staff Management', path: '/admin/staff', icon: Users, roles: ['admin', 'manager'] },
     { label: 'Coupons & Discounts', path: '/admin/coupons', icon: TagIcon, roles: ['admin', 'manager'] },
-    { label: 'Reports & Analytics', path: '/admin/reports', icon: BarChart3, roles: ['admin', 'manager'] },
+    { label: 'Reports & Analytics', path: '/admin/reports', icon: BarChart3, roles: ['admin', 'manager', 'supervisor'] },
     { label: 'Shop Settings', path: '/admin/settings', icon: Store, roles: ['admin'] },
   ];
 
